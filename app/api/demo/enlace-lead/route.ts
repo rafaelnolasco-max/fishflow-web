@@ -138,7 +138,8 @@ function adminHtml(d: Record<string, string>) {
         ['Correo', d.email],
         ['Plan recomendado', d.plan],
         ...((d.vehiculo
-          ? [['Auto', d.vehiculo], ['Código postal', d.cp], ['Uso', d.uso], ['Su seguro actual vence', d.vence]]
+          ? [['Auto', d.vehiculo], ['Código postal', d.cp], ['Edad de quien maneja', d.conductor],
+             ['Uso', d.uso], ['Su seguro actual vence', d.vence]]
           : [['Objetivo', d.objetivo], ['Edad', d.edad], ['Dependientes', d.dependientes],
              ['Capacidad mensual', d.capacidad], ['Ocupación', d.ocupacion]]) as [string, string][]),
         ['Origen', d.origen],
@@ -194,6 +195,11 @@ export async function POST(req: Request) {
     const autoCp = limpio(b.auto_cp, 5).replace(/\D/g, '')
     const autoUso = AUTO_USO[limpio(b.auto_uso, 20)] || limpio(b.auto_uso, 40)
     const autoVence = AUTO_VENCE[limpio(b.auto_vence, 20)] || limpio(b.auto_vence, 40)
+    /* Edad de quien maneja: Enlace la necesita para cotizar (Edna, 4-dic-2026).
+       Va en su propia clave "Conductor" y también dentro de "Uso", porque la
+       tarjeta del panel y el correo de asignación ya muestran "Uso". */
+    const autoEdad = limpio(b.auto_edad, 3).replace(/\D/g, '')
+    const conductor = autoEdad ? `${autoEdad} años` : ''
     const vehiculo = esAuto ? [autoMarca, autoModelo, autoAnio].filter(Boolean).join(' ') : ''
 
     /* Atribucion. Los anuncios de la pauta mandan
@@ -235,7 +241,8 @@ export async function POST(req: Request) {
           'Objetivo: auto',
           `Auto: ${vehiculo}`,
           `CP: ${autoCp}`,
-          `Uso: ${autoUso}`,
+          `Conductor: ${conductor}`,
+          `Uso: ${autoUso}${conductor ? ` (maneja: ${conductor})` : ''}`,
           `Vence: ${autoVence}`,
         ]
       : [
@@ -332,7 +339,7 @@ export async function POST(req: Request) {
         subject: `${repetido ? 'Lead repetido' : 'Nuevo lead'} — ${nombre} · ${plan}`,
         html: adminHtml({
           nombre, whatsapp, email, plan, objetivo, edad, dependientes, capacidad, ocupacion, origen,
-          vehiculo, cp: autoCp, uso: autoUso, vence: autoVence,
+          vehiculo, cp: autoCp, conductor, uso: autoUso, vence: autoVence,
           repetido: repetido
             ? `Ya estaba registrado; es su envío #${repetido.veces + 1}. No se creó otro lead.`
             : '',
@@ -345,7 +352,9 @@ export async function POST(req: Request) {
         text: `${repetido ? 'Lead repetido' : 'Nuevo lead'} de Enlace — ${nombre}`,
         body: [
           `*Plan:* ${slackEscape(plan)}`,
-          vehiculo ? `*Auto:* ${slackEscape(vehiculo)}${autoCp ? ' · CP ' + slackEscape(autoCp) : ''}` : '',
+          vehiculo
+            ? `*Auto:* ${slackEscape(vehiculo)}${autoCp ? ' · CP ' + slackEscape(autoCp) : ''}${conductor ? ' · maneja ' + slackEscape(conductor) : ''}`
+            : '',
           `*WhatsApp:* ${slackEscape(whatsapp || '—')}`,
           email ? `*Correo:* ${slackEscape(email)}` : '',
           origen ? `*Origen:* ${slackEscape(origen)}` : '',
