@@ -10,6 +10,11 @@
 //   - Cargo por servicio opcional (fee_pct/fee_fix): si es 0 el precio es todo
 //     incluido y el organizador absorbe la comisión de MP (VIBRA MX, 7-oct-2026).
 //   - platform_fee: lo que cobra FishFlow por boleto (solo se reporta en el panel).
+//     Un tipo de boleto puede traer su propio `ff_fee` por persona.
+//   - Tipos de boleto con `persons` > 1 (p. ej. 2x1): el comprador elige
+//     paquetes; cada paquete da `persons` folios y `price` es lo que cuesta el
+//     paquete. En la BD la orden guarda qty = personas y unit_price = precio por
+//     persona, así cupo, YMCA y comisiones salen por boleto sin cambios.
 //   - Última oportunidad: last_chance_extra lugares que el organizador abre desde
 //     el panel; getEvent() ya devuelve `capacity` con ese extra sumado.
 //   - Boleto = folio + QR firmado con HMAC. La puerta valida contra la BD y
@@ -28,7 +33,26 @@ export const sbAdmin = createClient(
 
 export const APP_URL = (process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.fishflow.mx').replace(/\/$/, '')
 
-export type TicketType = { label: string; short?: string; price: number }
+export type TicketType = {
+  label: string
+  short?: string
+  /** Precio de lo que compra el cliente: 1 boleto, o el paquete completo si persons > 1 */
+  price: number
+  /** Personas (folios) que incluye cada compra de este tipo. Default 1. */
+  persons?: number
+  /** Comisión de FishFlow por PERSONA de este tipo (si falta, se usa platform_fee) */
+  ff_fee?: number
+  /** Texto corto bajo el nombre (página, correo) */
+  desc?: string
+  /** Beneficios que se listan en la tarjeta de la página */
+  perks?: string[]
+  /** Letrero grande en la puerta (p. ej. VIP / GENERAL) para entregar la pulsera */
+  door?: string
+  /** Orden en la página (menor primero) */
+  order?: number
+}
+
+export const personsOf = (t: Pick<TicketType, 'persons'> | undefined) => Math.max(1, Math.floor(Number(t?.persons ?? 1)) || 1)
 export type EvtEvent = {
   id: string
   slug: string
@@ -107,9 +131,12 @@ const EVENT_COPY: Record<string, { titulo: string; fecha: string; lugar: string;
   },
 }
 
-/** Precio por boleto: con código de coach válido se aplica el descuento del evento. */
-export function unitPriceFor(price: number, ev: Pick<EvtEvent, 'coach_discount'>, withCoach: boolean): number {
-  return withCoach ? Math.max(0, price - (ev.coach_discount || 0)) : price
+/**
+ * Precio de una compra de este tipo (boleto o paquete). Con código de coach
+ * válido se aplica el descuento del evento, solo en boletos individuales.
+ */
+export function unitPriceFor(price: number, ev: Pick<EvtEvent, 'coach_discount'>, withCoach: boolean, persons = 1): number {
+  return withCoach && persons === 1 ? Math.max(0, price - (ev.coach_discount || 0)) : price
 }
 
 export async function getEvent(slug: string): Promise<EvtEvent | null> {
@@ -277,7 +304,10 @@ async function sendTicketEmails(ev: EvtEvent, o: EvtOrder, tickets: EvtTicket[])
   const copy = EVENT_COPY[ev.slug]
   const ui = emailUI(copy?.marca ?? 'vibramx')
   const url = orderUrl(ev, o)
-  const tipo = ev.ticket_types[o.ticket_type]?.label ?? o.ticket_type
+  const tt = ev.ticket_types[o.ticket_type]
+  const tipo = tt?.label ?? o.ticket_type
+  const tipoLargo = tipo + (tt?.desc ? ` · ${tt.desc}` : '')
+  const nBol = (n: number) => `${n} ${n === 1 ? 'boleto' : 'boletos'}`
   const ymca = o.ticket_type === 'ymca'
 
   const qrs = tickets.map((t) => {
@@ -304,7 +334,7 @@ async function sendTicketEmails(ev: EvtEvent, o: EvtOrder, tickets: EvtTicket[])
       ['Evento', copy?.titulo ?? ev.name],
       ['Fecha', copy?.fecha ?? ''],
       ['Lugar', copy?.lugar ?? ''],
-      ['Boleto', `${tickets.length} × ${tipo}`],
+      ['Boleto', `${nBol(tickets.length)} · ${tipoLargo}`],
       ['Total pagado', fmt(Number(o.total))],
     ]) +
     ui.rotulo('Tus boletos') + qrs +
@@ -338,7 +368,7 @@ async function sendTicketEmails(ev: EvtEvent, o: EvtOrder, tickets: EvtTicket[])
       audiencia: 'interno',
       preheader: `${tickets.length} boleto(s) · ${fmt(Number(o.total))}${coach}`,
       etiqueta: 'Venta nueva',
-      titulo: `${tickets.length} × ${tipo}`,
+      titulo: `${nBol(tickets.length)} · ${tipo}`,
       cuerpo: ui.tabla([
         ['Comprador', o.buyer_name],
         ['Correo', o.buyer_email],
@@ -352,7 +382,7 @@ async function sendTicketEmails(ev: EvtEvent, o: EvtOrder, tickets: EvtTicket[])
     await sendEmail({
       from: 'vibramx',
       to: ev.notify_emails,
-      subject: `Venta ${ev.name}: ${tickets.length} boleto(s) · ${fmt(Number(o.total))}${coach}`,
+      subject: `Venta ${ev.name}: ${nBol(tickets.length)} ${tt?.short ?? tipo} · ${fmt(Number(o.total))}${coach}`,
       html: htmlInt,
       tag: `eventos/${ev.slug}/aviso`,
     })

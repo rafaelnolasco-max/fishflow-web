@@ -5,7 +5,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { Preference } from 'mercadopago'
-import { APP_URL, getEvent, mpConfig, sbAdmin, soldAndHeld, svcFor, unitPriceFor } from '@/lib/eventos'
+import { APP_URL, getEvent, mpConfig, personsOf, sbAdmin, soldAndHeld, svcFor, unitPriceFor } from '@/lib/eventos'
 
 export const runtime = 'nodejs'
 
@@ -33,7 +33,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
     const b = await req.json().catch(() => ({}))
     const type = String(b.type ?? '')
     const tt = ev.ticket_types[type]
-    const qty = Math.floor(Number(b.qty))
+    // b.qty = compras de este tipo (boletos, o paquetes si el tipo es 2x1)
+    const units = Math.floor(Number(b.qty))
     const name = String(b.name ?? '').trim().slice(0, 120)
     const email = String(b.email ?? '').trim().toLowerCase().slice(0, 160)
     const phone = String(b.phone ?? '').replace(/[^\d+]/g, '').slice(0, 20)
@@ -42,7 +43,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
     const attendees: string[] = Array.isArray(b.attendees) ? b.attendees.map((x: unknown) => String(x ?? '').trim().slice(0, 120)) : []
 
     if (!tt) return NextResponse.json({ error: 'Tipo de boleto inválido' }, { status: 400 })
-    if (!qty || qty < 1 || qty > ev.max_per_order) return NextResponse.json({ error: 'Cantidad inválida' }, { status: 400 })
+    const persons = personsOf(tt)
+    const qty = units * persons   // personas = folios que se emiten
+    if (!units || units < 1 || qty > ev.max_per_order) return NextResponse.json({ error: 'Cantidad inválida' }, { status: 400 })
     if (name.length < 3) return NextResponse.json({ error: 'Escribe tu nombre completo.' }, { status: 400 })
     if (!EMAIL_RE.test(email)) return NextResponse.json({ error: 'Revisa tu correo: ahí te llega el boleto.' }, { status: 400 })
     if (phone.replace(/\D/g, '').length < 10) return NextResponse.json({ error: 'Escribe tu WhatsApp a 10 dígitos.' }, { status: 400 })
@@ -62,10 +65,16 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
     if (qty > left)
       return NextResponse.json({ error: left > 0 ? `Ya no hay lugares suficientes para ${qty} boletos. Prueba con menos.` : 'Boletos agotados.' }, { status: 409 })
 
-    // Con código de coach válido el boleto lleva descuento (VIBRA 18-nov-2026: $600 → $500)
-    const price = unitPriceFor(tt.price, ev, !!coach)
+    // Precio de cada compra (boleto o paquete). Con código de coach los boletos
+    // individuales llevan el descuento del evento (VIBRA 18-nov-2026: $600 → $500).
+    const price = unitPriceFor(tt.price, ev, !!coach, persons)
     const svc = svcFor(price, ev)
-    const total = qty * (price + svc)
+    const total = units * (price + svc)
+    // En la BD todo va por persona: cupo, YMCA y comisiones se calculan por boleto.
+    if ((price % persons) || (svc % persons)) {
+      console.error('[eventos/checkout] precio no divisible entre personas', type, price, svc, persons)
+      return NextResponse.json({ error: 'No pudimos iniciar tu compra. Intenta de nuevo.' }, { status: 500 })
+    }
     const atts = [name, ...attendees.slice(1, qty)]
 
     const { data: order, error: oErr } = await sbAdmin
@@ -79,8 +88,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
         socio: type === 'ymca' ? socio : null,
         coach_code: coach,
         qty,
-        unit_price: price,
-        unit_svc: svc,
+        unit_price: price / persons,
+        unit_svc: svc / persons,
         total,
         attendees: atts,
       })
@@ -96,9 +105,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
     const pref = await new Preference(mp).create({
       body: {
         items: [
-          { id: `${slug}-${type}`, title: `${ev.name} · ${tt.label}${price < tt.price ? ' (código de coach)' : ''}`, quantity: qty, unit_price: price, currency_id: 'MXN', category_id: 'tickets' },
+          { id: `${slug}-${type}`, title: `${ev.name} · ${tt.label}${persons > 1 ? ` (${persons} boletos)` : ''}${price < tt.price ? ' (código de coach)' : ''}`, quantity: units, unit_price: price, currency_id: 'MXN', category_id: 'tickets' },
           // Sin cargo por servicio (precio todo incluido) no se manda la línea: MP rechaza montos en 0
-          ...(svc > 0 ? [{ id: `${slug}-svc`, title: 'Cargo por servicio', quantity: qty, unit_price: svc, currency_id: 'MXN' }] : []),
+          ...(svc > 0 ? [{ id: `${slug}-svc`, title: 'Cargo por servicio', quantity: units, unit_price: svc, currency_id: 'MXN' }] : []),
         ],
         payer: { email, name: first, surname: rest.join(' ') || undefined },
         external_reference: order.id,

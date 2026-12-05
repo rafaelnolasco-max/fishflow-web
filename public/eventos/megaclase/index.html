@@ -349,6 +349,16 @@ table.t td.m{font-family:var(--f-mono);}
 /* ===== Ajustes VIBRA MX ===== */
 .chip.ymca{background:rgba(103,212,232,.14);color:#7FDCEC;}
 .chip.gen{background:rgba(255,77,46,.16);color:#FF8A73;}
+.chip.vip{background:rgba(255,201,60,.18);color:var(--accent-2);}
+/* VIP / 2x1 (dic-2026) */
+.tickets--two{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));max-width:980px;}
+.tk.vip{border-color:var(--accent-2);box-shadow:0 0 0 1px var(--accent-2) inset;background:linear-gradient(180deg,rgba(255,201,60,.10),transparent 60%),var(--bg-3);}
+.tk.vip .pill{background:var(--accent-2);color:#1a1300;}
+.tk .desc{margin:-4px 0 12px;font-size:14px;color:var(--text);font-weight:600;}
+.opt .per{display:block;font-size:12px;color:var(--paper-muted);font-family:var(--f-body);font-weight:500;text-align:right;}
+.door{display:inline-block;margin:10px 0 2px;padding:10px 18px;border-radius:14px;font-family:var(--f-display);font-size:30px;line-height:1;letter-spacing:.04em;}
+.door.vip{background:var(--accent-2);color:#1a1300;}
+.door.gen{background:#fff;color:#0E0B14;}
 .prog{border:1px solid var(--line);border-radius:18px;overflow:hidden;}
 .prog .r{display:grid;grid-template-columns:120px 70px 1fr;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--bg-3);font-size:14.5px;align-items:center;}
 .prog .r:last-child{border-bottom:0;}
@@ -444,7 +454,7 @@ table.t td.m{font-family:var(--f-mono);}
         </div>
         <div class="hero__cta">
           <button class="btn btn--primary" data-buy>Comprar mi boleto →</button>
-          <span class="price-hint">Boleto <b>$600</b> · precio final, sin cargos extra</span>
+          <span class="price-hint" id="priceHint">Boleto <b>$600</b> · precio final, sin cargos extra</span>
         </div>
         <div class="urg" id="urg"><span class="pill soft">Cupo limitado</span><span class="cd" id="cd"></span></div>
       </div>
@@ -522,7 +532,7 @@ table.t td.m{font-family:var(--f-mono);}
       <span class="eyebrow">Boletos</span>
       <h2 class="ff-h2" style="margin:10px 0 12px">Aparta tu lugar</h2>
       <p class="sub">Pagas con tarjeta de crédito o débito, o con saldo de Mercado Pago, en una sola exhibición. Tu boleto llega al instante a tu correo, con un QR por persona.</p>
-      <div class="tickets tickets--one">
+      <div class="tickets tickets--one" id="tkCards">
         <div class="tk on">
           <span class="pill">Disponible</span>
           <h3>Entrada general</h3>
@@ -554,9 +564,9 @@ table.t td.m{font-family:var(--f-mono);}
       <h2 class="ff-h2" style="margin:10px 0 18px">Lo que todos preguntan</h2>
       <details><summary>¿Cómo recibo mi boleto?</summary><p>Al pagar te llega un correo con tu boleto y un código QR por cada persona. También lo puedes abrir desde esta página en "Mis boletos".</p></details>
       <details><summary>¿A qué hora llego?</summary><p>El acceso abre a las 7:00 p. m. y la clase empieza a las 8:00 p. m. en punto.</p></details>
-      <details><summary>¿Cuánto cuesta y hay cargos extra?</summary><p>El boleto cuesta $600 MXN y es el precio final: no hay cargo por servicio ni comisiones encima. Es el mismo precio para todos.</p></details>
+      <details><summary>¿Cuánto cuesta y hay cargos extra?</summary><p id="faqPrice">El boleto cuesta $600 MXN y es el precio final: no hay cargo por servicio ni comisiones encima. Es el mismo precio para todos.</p></details>
       <details><summary>¿Cómo puedo pagar?</summary><p>Con tarjeta de crédito o débito, o con saldo de Mercado Pago, en una sola exhibición. No manejamos pago a meses ni pago en efectivo en tiendas.</p></details>
-      <details><summary>¿Puedo comprar para mis amigos?</summary><p>Sí, hasta 10 boletos por compra. Cada boleto tiene su propio QR, así cada quien entra con el suyo.</p></details>
+      <details><summary>¿Puedo comprar para mis amigos?</summary><p id="faqFriends">Sí, hasta 10 boletos por compra. Cada boleto tiene su propio QR, así cada quien entra con el suyo.</p></details>
       <details><summary>¿Hay reembolsos?</summary><p>Una vez adquirido el boleto no se hacen cancelaciones ni reembolsos por causas personales del asistente (cambio de planes, imposibilidad de asistir, enfermedad, transporte u otras ajenas a la organización), salvo los derechos que correspondan conforme a la legislación aplicable.</p></details>
       <details><summary>¿Puedo transferir mi boleto?</summary><p>Sí. Al transferirlo, el boleto anterior queda invalidado y solo vale el boleto o registro actualizado por VIBRA.</p></details>
       <details><summary>¿Qué pasa con boletos duplicados o de reventa?</summary><p>Cada boleto permite un solo acceso. No se permite el ingreso con boletos duplicados, alterados o reportados como transferidos, y VIBRA no se hace responsable por boletos comprados en reventa o canales no autorizados.</p></details>
@@ -768,6 +778,11 @@ let TYPES = {
 let COACHES = [];
 let INFO = null;                 // respuesta de /info
 const ORDERS_KEY = "ff_evt_" + SLUG + "_orders";
+// Tipos de boleto: `persons` > 1 = paquete (2x1): `price` es lo que cuesta el paquete completo.
+const P = k => Math.max(1, Math.floor(Number((TYPES[k] || {}).persons || 1)) || 1);
+const tkeys = () => Object.keys(TYPES).sort((a, b) => (Number(TYPES[a].order) || 0) - (Number(TYPES[b].order) || 0));
+const ffOf = t => { const ty = TYPES[t.type]; return ty && ty.ff_fee != null ? Number(ty.ff_fee) : EVENT.ffFee; };
+const nBol = n => n + (n === 1 ? " boleto" : " boletos");
 const coachBy = c => COACHES.find(x => x.code === String(c||"").trim().toUpperCase()) || null;
 const fmt = n => (n < 0 ? "−$" : "$") + Math.abs(Math.round(n)).toLocaleString("es-MX");
 
@@ -818,7 +833,39 @@ async function loadInfo(){
     EVENT.lastChance = !!INFO.last_chance;
     COACHES = INFO.coaches || [];
   } catch(e){ INFO = null; }
-  paintPrices(); renderCupo(); paintCoachbar();
+  paintPrices(); renderCupo(); paintCoachbar(); renderTicketCards();
+}
+/* Tarjetas de boletos desde la BD. Solo se redibujan si los tipos traen su
+   contenido (perks); si no, se queda la tarjeta escrita en el HTML. */
+function renderTicketCards(){
+  const ks = tkeys();
+  if (!ks.some(k => Array.isArray(TYPES[k].perks))) return;
+  const soldOut = INFO && INFO.sold_out;
+  const box = $("#tkCards");
+  box.className = "tickets " + (ks.length > 1 ? "tickets--two" : "tickets--one");
+  box.innerHTML = ks.map(k => {
+    const t = TYPES[k], n = P(k), vip = /vip/i.test(k);
+    const tot = t.price + svcFor(t.price);
+    return '<div class="tk on'+(vip?" vip":"")+'">'+
+      '<span class="pill'+(soldOut?" off":"")+'">'+(soldOut ? "Agotado" : esc(t.badge || "Disponible"))+'</span>'+
+      '<h3>'+esc(t.label)+'</h3>'+
+      (t.desc ? '<div class="desc">'+esc(t.desc)+'</div>' : '')+
+      '<div class="p">'+fmt(tot)+' <small>MXN'+(n > 1 ? ' · '+n+' boletos' : '')+'</small></div>'+
+      '<div class="msi">'+(n > 1 ? 'Sale en '+fmt(tot/n)+' por persona · precio final' : 'Precio final · sin cargo por servicio')+'</div>'+
+      '<ul>'+t.perks.map(x => '<li>'+esc(x)+'</li>').join("")+'</ul>'+
+      '<button class="btn btn--primary btn--block" data-buy="'+esc(k)+'"'+(soldOut?" disabled":"")+'>'+(n > 1 ? 'Comprar '+esc(t.short || t.label) : 'Comprar '+esc(t.label))+'</button>'+
+    '</div>';
+  }).join("");
+  // Textos que mencionan el precio
+  const parts = ks.map(k => esc(TYPES[k].short || TYPES[k].label) + ' <b>' + fmt(TYPES[k].price) + '</b>' + (P(k) > 1 ? ' por ' + P(k) : ''));
+  $("#priceHint").innerHTML = parts.join(" · ") + " · precio final";
+  $("#faqPrice").textContent = "Hay " + (ks.length > 1 ? ks.length + " opciones: " : "una opción: ") +
+    ks.map(k => TYPES[k].label + " a " + fmt(TYPES[k].price) + " (" + nBol(P(k)) + (TYPES[k].desc ? ", " + TYPES[k].desc.toLowerCase() : "") + ")").join(" o ") +
+    ". Es el precio final: no hay cargo por servicio ni comisiones encima.";
+  const pk = ks.find(k => P(k) > 1);
+  $("#faqFriends").textContent = "Sí, hasta " + EVENT.maxPerOrder + " boletos por compra" +
+    (pk ? " (" + Math.floor(EVENT.maxPerOrder / P(pk)) + " paquetes " + (TYPES[pk].short || TYPES[pk].label) + ")" : "") +
+    ". Cada boleto tiene su propio QR, así cada quien entra con el suyo.";
 }
 function left(){ return INFO ? INFO.max_qty : EVENT.maxPerOrder; }   // máximo comprable ahora (no el cupo real)
 function paintPrices(){
@@ -869,15 +916,23 @@ let refCoach = "";
 try { const u = new URLSearchParams(location.search); refCoach = String(u.get("c") || u.get("coach") || "").trim().toUpperCase(); } catch(e){}
 function openCheckout(type){
   closeMenu();
-  Object.assign(ck, {step:1, qty:1, attendees:[], type: TYPES[type] ? type : "general"});
+  Object.assign(ck, {step:1, qty:1, attendees:[], type: TYPES[type] ? type : tkeys()[0]});
   if (!ck.coach && coachBy(refCoach)) ck.coach = refCoach;
   if (!INFO || !INFO.sales_open) ck.step = 0;
-  else if (left() <= 0) { toast("Boletos agotados"); return; }
+  else if (maxUnits(ck.type) <= 0) {
+    const alt = tkeys().find(k => maxUnits(k) > 0);
+    if (!alt) { toast("Boletos agotados"); return; }
+    ck.type = alt;
+  }
   drawSheet(); $("#sheetBg").classList.add("on"); document.body.style.overflow = "hidden";
 }
 function closeCheckout(){ $("#sheetBg").classList.remove("on"); document.body.style.overflow = ""; pinResolve = null; }
-function coachOkTxt(c){ return "✓ " + (EVENT.coachDisc ? "Descuento de " + fmt(EVENT.coachDisc) + " por boleto aplicado · " : "") + "tu compra cuenta para " + c.name; }
-function unit(){ const p = TYPES[ck.type].price; return coachBy(ck.coach) ? Math.max(0, p - EVENT.coachDisc) : p; }
+function coachOkTxt(c){ return "✓ " + (EVENT.coachDisc && P(ck.type) === 1 ? "Descuento de " + fmt(EVENT.coachDisc) + " por boleto aplicado · " : "") + "tu compra cuenta para " + c.name; }
+// Precio de una compra del tipo elegido (boleto, o paquete completo si es 2x1)
+function unit(){ const p = TYPES[ck.type].price; return coachBy(ck.coach) && P(ck.type) === 1 ? Math.max(0, p - EVENT.coachDisc) : p; }
+function people(){ return ck.qty * P(ck.type); }
+function maxUnits(k){ return Math.floor(Math.min(EVENT.maxPerOrder, left()) / P(k)); }
+function qtyTxt(){ const n = P(ck.type); return n > 1 ? fmt(unit()+unitSvc())+' por '+n+' personas · '+fmt((unit()+unitSvc())/n)+' c/u' : fmt(unit()+unitSvc())+' por persona'+(unitSvc() ? '' : ' · precio final'); }
 function unitSvc(){ return svcFor(unit()); }
 function total(){ return ck.qty * (unit() + unitSvc()); }
 function stepsBar(n){ return '<div class="steps">' + [1,2].map(i => '<i class="'+(i<=n?"on":"")+'"></i>').join("") + '</div>'; }
@@ -895,16 +950,16 @@ function drawSheet(){
   }
   else if (ck.step === 1){
     let atts = "";
-    for (let i=1;i<ck.qty;i++){
+    for (let i=1;i<people();i++){
       atts += '<label class="fld"><span>Persona '+(i+1)+'</span><input data-att="'+i+'" value="'+esc(ck.attendees[i]||"")+'" placeholder="Nombre completo"></label>';
     }
-    const keys = Object.keys(TYPES);
+    const keys = tkeys();
     const svcTxt = p => svcFor(p) ? fmt(p)+" + "+fmt(svcFor(p))+" cargo por servicio" : "Precio final";
     el.innerHTML = hd("Tus boletos") + stepsBar(1) +
       (keys.length > 1 ? '<div class="paym" style="margin-top:0">'+
-        keys.map(k => opt("type",k,ck.type,TYPES[k].label,svcTxt(TYPES[k].price), fmt(TYPES[k].price+svcFor(TYPES[k].price)))).join("")+
+        keys.map(k => opt("type",k,ck.type,TYPES[k].label,(TYPES[k].desc ? TYPES[k].desc+" · " : "")+svcTxt(TYPES[k].price), fmt(TYPES[k].price+svcFor(TYPES[k].price))+(P(k) > 1 ? '<span class="per">'+P(k)+' boletos</span>' : ''))).join("")+
       '</div>' : '')+
-      '<div class="qty"><div><b>Boletos</b><small>'+fmt(unit()+unitSvc())+' por persona'+(unitSvc() ? '' : ' · precio final')+'</small></div>'+
+      '<div class="qty"><div><b>'+(P(ck.type) > 1 ? 'Paquetes '+esc(TYPES[ck.type].short || TYPES[ck.type].label) : 'Boletos')+'</b><small>'+qtyTxt()+'</small></div>'+
       '<div class="ctl"><button data-q="-1" aria-label="Menos">−</button><output>'+ck.qty+'</output><button data-q="1" aria-label="Más">+</button></div></div>'+
       '<label class="fld"><span>Tu nombre completo</span><input id="fName" value="'+esc(ck.name)+'" autocomplete="name"></label>'+
       '<label class="fld"><span>Correo (ahí llega tu boleto)</span><input id="fEmail" type="email" value="'+esc(ck.email)+'" autocomplete="email"></label>'+
@@ -912,7 +967,7 @@ function drawSheet(){
       (ck.type==="ymca" ? '<label class="fld"><span>Número de usuario YMCA</span><input id="fSocio" value="'+esc(ck.socio)+'" placeholder="Como aparece en tu credencial"></label><div class="note-ymca">Cada asistente con precio YMCA presenta su credencial vigente en la entrada.</div>' : '')+
       '<label class="fld"><span>Código de tu instructor (opcional)</span><input id="fCoach" value="'+esc(ck.coach)+'" placeholder="Te lo da tu instructor" style="text-transform:uppercase"></label>'+
       '<div class="coach-ok '+(ck.coach ? (coachBy(ck.coach)?"y":"n") : "")+'" id="coachOk">'+(ck.coach ? (coachBy(ck.coach) ? esc(coachOkTxt(coachBy(ck.coach))) : "Ese código no existe. Revísalo o déjalo vacío.") : "")+'</div>'+
-      (ck.qty>1 ? '<div class="att"><div class="h">Nombre de cada persona (cada quien recibe su QR)</div>'+atts+'</div>' : '')+
+      (people()>1 ? '<div class="att"><div class="h">Nombre de cada persona (cada quien recibe su QR)</div>'+atts+'</div>' : '')+
       '<div class="err" id="err"></div>'+
       '<button class="btn btn--primary btn--block" data-next>Continuar · '+fmt(total())+'</button>';
   }
@@ -921,7 +976,7 @@ function drawSheet(){
     const cuotas = EVENT.installments > 1
       ? '<div><span>Con tarjeta de crédito participante puedes pagarlo hasta en '+EVENT.installments+' pagos (el banco puede cobrar intereses).</span></div>' : '';
     el.innerHTML = hd("Resumen") + stepsBar(2) +
-      '<div class="sum"><div><span>'+ck.qty+' × '+esc(TYPES[ck.type].label)+'</span><span>'+fmt(ck.qty*unit())+'</span></div>'+
+      '<div class="sum"><div><span>'+ck.qty+' × '+esc(TYPES[ck.type].label)+(P(ck.type) > 1 ? ' ('+nBol(people())+')' : '')+'</span><span>'+fmt(ck.qty*unit())+'</span></div>'+
       (unitSvc() ? '<div><span>Cargo por servicio</span><span>'+fmt(ck.qty*unitSvc())+'</span></div>' : '')+
       '<div class="t"><span>Total</span><span>'+t+'</span></div></div>'+
       '<div class="sum" style="margin-top:10px;font-size:13px"><div><span>Pagas en Mercado Pago con tarjeta de crédito o débito, o con saldo Mercado Pago, en una sola exhibición. Tu boleto llega al instante a tu correo.</span></div>'+cuotas+'</div>'+
@@ -957,7 +1012,7 @@ function validStep1(){
   if (ck.phone.replace(/\D/g,"").length < 10) return "Escribe tu WhatsApp a 10 dígitos.";
   if (ck.type==="ymca" && ck.socio.length < 3) return "Escribe tu número de usuario YMCA.";
   if (ck.coach && !coachBy(ck.coach)) return "El código de instructor no existe. Revísalo o déjalo vacío.";
-  for (let i=1;i<ck.qty;i++) if (!(ck.attendees[i]||"").trim()) return "Falta el nombre de la persona " + (i+1) + ".";
+  for (let i=1;i<people();i++) if (!(ck.attendees[i]||"").trim()) return "Falta el nombre de la persona " + (i+1) + ".";
   return "";
 }
 async function startPayment(){
@@ -965,7 +1020,7 @@ async function startPayment(){
   try {
     const r = await api("checkout/", { body: {
       type: ck.type, qty: ck.qty, name: ck.name, email: ck.email, phone: ck.phone,
-      socio: ck.socio, coach: coachBy(ck.coach) ? ck.coach : "", attendees: ck.attendees,
+      socio: ck.socio, coach: coachBy(ck.coach) ? ck.coach : "", attendees: ck.attendees.slice(0, people()),
       return_url: location.origin + location.pathname
     }});
     rememberOrder(r.token);
@@ -1005,7 +1060,7 @@ document.addEventListener("click", e => {
   }
   if (e.target.closest("[data-pin]")){ submitPin(); return; }
   const q = e.target.closest("[data-q]");
-  if (q){ readStep1(); ck.qty = Math.min(EVENT.maxPerOrder, Math.min(left(), Math.max(1, ck.qty + (+q.dataset.q)))); drawSheet(); return; }
+  if (q){ readStep1(); ck.qty = Math.min(maxUnits(ck.type), Math.max(1, ck.qty + (+q.dataset.q))); drawSheet(); return; }
   if (e.target.closest("[data-back]")){ ck.step = Math.max(1, ck.step-1); drawSheet(); return; }
   if (e.target.closest("[data-next]")){
     if (ck.step===1){ readStep1(); const m = validStep1(); if (m){ $("#err").textContent = m; return; } }
@@ -1016,7 +1071,7 @@ document.addEventListener("click", e => {
   if (go){ e.preventDefault(); closeMenu(); const id = go.dataset.go; if (location.hash && location.hash!=="#evento"){ location.hash = "#evento"; setTimeout(()=>scrollToId(id), 60); } else scrollToId(id); return; }
   const cp = e.target.closest("[data-copy]");
   if (cp){ const l = coachLink(cp.dataset.copy); try { navigator.clipboard.writeText(l); } catch(err){} toast("Liga copiada: " + l.replace(/^https?:\/\//,"")); return; }
-  if (e.target.closest("[data-retry]")){ location.hash = "#evento"; setTimeout(() => openCheckout("general"), 80); return; }
+  if (e.target.closest("[data-retry]")){ location.hash = "#evento"; setTimeout(() => openCheckout(tkeys()[0]), 80); return; }
 });
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "fPin") submitPin(); });
 document.addEventListener("input", e => {
@@ -1025,7 +1080,7 @@ document.addEventListener("input", e => {
     el.className = "coach-ok " + (v ? (c ? "y" : "n") : "");
     el.textContent = v ? (c ? coachOkTxt(c) : "Ese código no existe. Revísalo o déjalo vacío.") : "";
     ck.coach = v.toUpperCase();
-    const q = $(".qty small"); if (q) q.textContent = fmt(unit()+unitSvc()) + " por persona" + (unitSvc() ? "" : " · precio final");
+    const q = $(".qty small"); if (q) q.textContent = qtyTxt();
     const nb = $("[data-next]"); if (nb) nb.textContent = "Continuar · " + fmt(total());
   }
 });
@@ -1037,7 +1092,7 @@ document.addEventListener("change", async e => {
     catch(err){ if (err.status === 401) pinExpired("panel"); else toast(err.message); }
     return;
   }
-  if (e.target.name === "type"){ readStep1(); ck.type = e.target.value; drawSheet(); }
+  if (e.target.name === "type"){ readStep1(); ck.type = e.target.value; ck.qty = Math.max(1, Math.min(ck.qty, maxUnits(ck.type))); drawSheet(); }
 });
 function scrollToId(id){ const el = document.getElementById(id); if (el) window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - 70, behavior:"smooth"}); }
 
@@ -1170,11 +1225,13 @@ async function validate(raw){
       beep(220);
     } else if (r.result === "dup"){
       box.classList.add("dup");
-      box.innerHTML = '<div class="big">YA ENTRÓ</div><p><b>'+esc(r.attendee)+'</b> · '+esc(r.folio)+'<br>Este QR se usó a las '+hhmm(r.checked_in_at)+'. Posible boleto duplicado.</p>';
+      box.innerHTML = '<div class="big">YA ENTRÓ</div><p><b>'+esc(r.attendee)+'</b> · '+esc(r.folio)+(r.type_door ? ' · '+esc(r.type_door) : '')+'<br>Este QR se usó a las '+hhmm(r.checked_in_at)+'. Posible boleto duplicado.</p>';
       beep(180);
     } else {
       box.classList.add("ok");
-      box.innerHTML = '<div class="big">ADELANTE</div><p><b>'+esc(r.attendee)+'</b> · '+esc(r.folio)+'<br>'+esc(r.type_label)+' · pagado con '+esc(payLbl(r.pay_method))+'</p>'+
+      box.innerHTML = '<div class="big">ADELANTE</div>'+
+        (r.type_door ? '<div class="door '+(/vip/i.test(r.type_door) ? "vip" : "gen")+'">'+esc(r.type_door)+'</div><p style="margin-top:6px">Pulsera <b>'+esc(r.type_door)+'</b></p>' : '')+
+        '<p><b>'+esc(r.attendee)+'</b> · '+esc(r.folio)+'<br>'+esc(r.type_label)+' · pagado con '+esc(payLbl(r.pay_method))+'</p>'+
         (r.type==="ymca" ? '<p style="margin-top:10px;color:#7FDCEC"><b>Pide su credencial YMCA vigente.</b>'+(r.socio ? ' Usuario: '+esc(r.socio) : '')+'</p>' : '');
       beep(880); if (navigator.vibrate) navigator.vibrate(80);
     }
@@ -1250,16 +1307,17 @@ function money(tks){
   const svc = tks.reduce((a,t)=>a+t.svc,0);
   const mp = tks.reduce((a,t)=>a+fee(t),0);
   const ymca = gross*EVENT.ymcaPct;
-  const ff = tks.length*EVENT.ffFee;
+  const ff = tks.reduce((a,t)=>a+ffOf(t),0);
   const coach = tks.filter(t=>t.coach).reduce((a,t)=>a+t.price*EVENT.coachPct,0);
   return { gross, svc, mp, ymca, ff, coach, net: gross + svc - mp - ymca - ff - coach };
 }
 function drawPanel(){
   const tks = PANEL.tickets, n = tks.length, cap = EVENT.capacity;
   const now = money(tks);
-  const avg = n ? now.gross/n : TYPES.general.price, avgFee = n ? now.mp/n : (TYPES.general.price+svcFor(TYPES.general.price))*EVENT.mpPct + EVENT.mpFix;
-  const fullGross = avg*cap, fullMp = avgFee*cap, fullSvc = n ? now.svc/n*cap : svcFor(TYPES.general.price)*cap;
-  const fullYmca = fullGross*EVENT.ymcaPct, fullFf = cap*EVENT.ffFee;
+  const k0 = tkeys()[0], p0 = TYPES[k0].price / P(k0), avgFf = n ? now.ff/n : (TYPES[k0].ff_fee != null ? Number(TYPES[k0].ff_fee) : EVENT.ffFee);
+  const avg = n ? now.gross/n : p0, avgFee = n ? now.mp/n : (p0+svcFor(p0))*EVENT.mpPct + EVENT.mpFix;
+  const fullGross = avg*cap, fullMp = avgFee*cap, fullSvc = n ? now.svc/n*cap : svcFor(p0)*cap;
+  const fullYmca = fullGross*EVENT.ymcaPct, fullFf = cap*avgFf;
   const fullCoach = n ? now.coach/n*cap : 0;
   const fullNet = fullGross + fullSvc - fullMp - fullYmca - fullFf - fullCoach;
   const realFee = tks.some(t => t.mpFee != null);
@@ -1282,7 +1340,7 @@ function drawPanel(){
 
   const lcBase = (PANEL.lc && PANEL.lc.base) || cap, lcExtra = (PANEL.lc && PANEL.lc.extra) || 0;
   // Proyección por tamaño de sede, con el mismo promedio por boleto (precio, comisión MP y % con coach)
-  const proj = N => { const g = avg*N, s = n ? now.svc/n*N : svcFor(TYPES.general.price)*N, mp = avgFee*N, y = g*EVENT.ymcaPct, f = N*EVENT.ffFee, c = n ? now.coach/n*N : 0;
+  const proj = N => { const g = avg*N, s = n ? now.svc/n*N : svcFor(p0)*N, mp = avgFee*N, y = g*EVENT.ymcaPct, f = N*avgFf, c = n ? now.coach/n*N : 0;
     return { gross: g, svc: s, mp, ymca: y, ff: f, coach: c, net: g + s - mp - y - f - c }; };
   const cols = [{ h: "Hoy ("+n+")", v: now }, { h: "Sede llena ("+lcBase+")", v: proj(lcBase) }];
   if (lcExtra > 0) cols.push({ h: "Con última oportunidad ("+(lcBase+lcExtra)+")", v: proj(lcBase+lcExtra) });
@@ -1292,14 +1350,15 @@ function drawPanel(){
     (cols.some(c => c.v.svc) ? row("Cargo por servicio (lo paga el comprador)", v => fmt(v.svc), "", "+") : '')+
     row("Comisión Mercado Pago" + (realFee ? "" : " (estimada)"), v => fmt(v.mp), "neg", "−")+
     row("YMCA (20% de cada boleto)", v => fmt(v.ymca), "neg", "−")+
-    row("FishFlow ("+fmt(EVENT.ffFee)+" por boleto)", v => fmt(v.ff), "neg", "−")+
+    row("FishFlow ("+ffLabel()+")", v => fmt(v.ff), "neg", "−")+
     row("Comisiones a coaches ("+(EVENT.coachPct*100).toLocaleString("es-MX")+"%)", v => fmt(v.coach), "neg", "−")+
     row("Neto de boletaje", v => fmt(v.net), fixedTot ? "" : "tot")+
     EVENT.fixedCosts.map(c => row(esc(c.label), () => fmt(c.amount), "neg", "−")).join("")+
     (fixedTot ? row("Ganancia bruta para la organización", v => fmt(v.net - fixedTot), "tot") : "");
-  $("#repNote").textContent = "Boleto de $600 todo incluido: la comisión de Mercado Pago sale del precio. YMCA cobra además el 100% del estacionamiento (no pasa por esta venta). La implementación de FishFlow ($2,500, pago único) no está en esta tabla."
+  $("#repNote").textContent = (tkeys().length > 1 ? "Precios todo incluido" : "Boleto de $600 todo incluido") + ": la comisión de Mercado Pago sale del precio. YMCA cobra además el 100% del estacionamiento (no pasa por esta venta). La implementación de FishFlow ($2,500, pago único) no está en esta tabla."
     + (realFee ? " La comisión de Mercado Pago es la real de cada cobro." : " La comisión de Mercado Pago se estima hasta que entren ventas reales.")
-    + " YMCA y coaches se calculan sobre el precio completo del boleto.";
+    + " YMCA y coaches se calculan sobre el precio de cada boleto" + (tkeys().some(k => P(k) > 1) ? " (en el 2x1, la mitad del paquete por persona)" : "") + "."
+    + (n && (PANEL.tickets.some(t => P(t.type) > 1)) ? " Proyecciones con la mezcla de boletos vendida hasta hoy." : "");
 
   const days = []; const today = new Date(); today.setHours(0,0,0,0);
   for (let i=13;i>=0;i--){ days.push({d:new Date(today.getTime() - i*864e5), n:0}); }
@@ -1309,13 +1368,19 @@ function drawPanel(){
 
   const by = (k,v) => tks.filter(t=>t[k]===v).length, pct = x => Math.round(x/Math.max(1,n)*100) + "%";
   const pays = Array.from(new Set(tks.map(t=>t.pay).filter(Boolean)));
-  $("#mix").innerHTML =
+  const byType = tkeys().filter(k => by("type",k)).map(k => '<div><span>'+esc(TYPES[k].label)+'</span><b>'+by("type",k)+' · '+pct(by("type",k))+'</b></div>').join("");
+  $("#mix").innerHTML = (tkeys().length > 1 ? byType : '') +
     '<div><span>Con código de coach</span><b>'+tks.filter(t=>t.coach).length+' · '+pct(tks.filter(t=>t.coach).length)+'</b></div>'+
     '<div><span>Directo en la página</span><b>'+tks.filter(t=>!t.coach).length+' · '+pct(tks.filter(t=>!t.coach).length)+'</b></div>'+
     (pays.length ? pays.map(k => '<div><span>'+esc(payLbl(k))+'</span><b>'+by("pay",k)+' · '+pct(by("pay",k))+'</b></div>').join("") : '<div><span>Formas de pago</span><b>—</b></div>');
 
   drawCoaches(tks);
   drawRows();
+}
+function ffLabel(){
+  const ks = tkeys().filter(k => TYPES[k].ff_fee != null);
+  if (!ks.length) return fmt(EVENT.ffFee) + " por boleto";
+  return ks.map(k => fmt(Number(TYPES[k].ff_fee) * P(k)) + (P(k) > 1 ? " por paquete " : " por boleto ") + (TYPES[k].short || TYPES[k].label)).join(" · ");
 }
 function coachLink(code){ return location.origin + location.pathname + "?c=" + code; }
 function drawCoaches(tks){
@@ -1337,7 +1402,7 @@ function drawRows(){
   const f = q ? tks.filter(t => (t.folio+" "+t.attendee+" "+t.buyer+" "+t.email+" "+(t.coach||"")).toLowerCase().includes(q)) : tks;
   $("#rows").innerHTML = f.slice(0,50).map(t =>
     '<tr><td class="m">'+esc(t.folio)+'</td><td>'+esc(t.attendee)+'</td><td>'+esc(t.buyer)+'</td>'+
-    '<td><span class="chip '+(t.type==="ymca"?"ymca":"gen")+'">'+esc((TYPES[t.type]||{}).short || t.type)+'</span></td>'+
+    '<td><span class="chip '+(t.type==="ymca"?"ymca":/vip/i.test(t.type)?"vip":"gen")+'">'+esc((TYPES[t.type]||{}).short || t.type)+'</span></td>'+
     '<td class="m">'+esc(t.coach || "—")+'</td>'+
     '<td><span class="chip no">'+esc(payLbl(t.pay))+'</span></td><td>'+fmt(t.price)+'</td>'+
     '<td>'+new Date(t.ts).toLocaleDateString("es-MX",{day:"2-digit",month:"short"})+'</td>'+
@@ -1347,7 +1412,7 @@ function drawRows(){
 }
 $("#q").addEventListener("input", drawRows);
 $("#csvBtn").addEventListener("click", () => {
-  const rows = [["Folio","Asistente","Comprador","Correo","WhatsApp","Tipo","Código coach","Coach","Comisión coach","Pago","Precio boleto","Comisión FishFlow","Total cobrado","Fecha","Acceso"]].concat(PANEL.tickets.map(t => [t.folio,t.attendee,t.buyer,t.email,t.phone,(TYPES[t.type]||{}).label||t.type,t.coach||"",t.coach&&coachBy(t.coach)?coachBy(t.coach).name:"",t.coach?t.price*EVENT.coachPct:"",payLbl(t.pay),t.price,EVENT.ffFee,paid(t),new Date(t.ts).toISOString().slice(0,10),t.checkedIn?new Date(t.checkedIn).toISOString():""]));
+  const rows = [["Folio","Asistente","Comprador","Correo","WhatsApp","Tipo","Código coach","Coach","Comisión coach","Pago","Precio boleto","Comisión FishFlow","Total cobrado","Fecha","Acceso"]].concat(PANEL.tickets.map(t => [t.folio,t.attendee,t.buyer,t.email,t.phone,(TYPES[t.type]||{}).label||t.type,t.coach||"",t.coach&&coachBy(t.coach)?coachBy(t.coach).name:"",t.coach?t.price*EVENT.coachPct:"",payLbl(t.pay),t.price,ffOf(t),paid(t),new Date(t.ts).toISOString().slice(0,10),t.checkedIn?new Date(t.checkedIn).toISOString():""]));
   const csv = "﻿" + rows.map(r => r.map(c => '"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download = "asistentes-vibra-mx.csv"; document.body.appendChild(a); a.click(); a.remove();
 });

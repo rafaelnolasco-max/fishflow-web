@@ -52,6 +52,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
     attendee: t.attendee,
     type: t.ticket_type,
     type_label: ev.ticket_types[t.ticket_type]?.label ?? t.ticket_type,
+    // Letrero para la pulsera (VIP / GENERAL); null si el tipo no lo define
+    type_door: ev.ticket_types[t.ticket_type]?.door ?? null,
     socio: o?.socio ?? null,
     pay_method: o?.pay_method ?? null,
     checked_in_at: t.checked_in_at,
