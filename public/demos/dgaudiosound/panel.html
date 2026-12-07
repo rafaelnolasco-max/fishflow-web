@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Panel de proyectos · DG AudioSound (demo FishFlow)</title>
+<meta name="robots" content="noindex" />
+<link rel="icon" href="img/icon.png" />
+<link rel="apple-touch-icon" href="img/apple-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* RESPONSIVE BASE (demos/_template/responsive-base.css) */
+*{box-sizing:border-box;}
+*,*::before,*::after{min-width:0;}
+html,body{margin:0;padding:0;overflow-x:hidden;max-width:100%;}
+img,svg,video,canvas,iframe{max-width:100%;}
+img,svg,video{display:block;height:auto;}
+.ff-container{width:100%;max-width:var(--ff-max,1280px);margin-inline:auto;padding-inline:var(--ff-pad,clamp(18px,4vw,56px));}
+.ff-grid{display:grid;gap:var(--ff-gap,18px);grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ff-min,240px)),1fr));}
+.ff-grid--sm{--ff-min:170px;}
+.ff-grid--md{--ff-min:240px;}
+.ff-grid--lg{--ff-min:300px;}
+.ff-tablewrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.ff-tablewrap > table{min-width:var(--ff-tablemin,520px);}
+.ff-shell{display:grid;gap:var(--ff-gap,24px);align-items:start;grid-template-columns:var(--ff-side,260px) minmax(0,1fr);}
+.ff-shell--3{grid-template-columns:var(--ff-side,260px) minmax(0,1fr) var(--ff-right,300px);}
+.ff-h1{font-size:clamp(32px,5vw,64px);line-height:1.02;letter-spacing:-.02em;}
+.ff-h2{font-size:clamp(26px,3.6vw,46px);line-height:1.06;letter-spacing:-.02em;}
+.ff-lede{font-size:clamp(15px,1.4vw,19px);line-height:1.55;}
+@media(max-width:900px){ .ff-shell,.ff-shell--3{grid-template-columns:1fr;} }
+@media(max-width:600px){
+  :root{--ff-pad:18px;}
+  .ff-hide-mobile{display:none !important;}
+  .ff-stack-mobile{flex-direction:column !important;align-items:stretch !important;}
+  .ff-stack-mobile > *{width:100% !important;}
+  .ff-grid{--ff-gap:14px;}
+}
+
+:root{
+  --bg:#050505; --bg-2:#0D0D0F; --card:#121215; --line:rgba(255,255,255,.09); --line-2:rgba(255,255,255,.16);
+  --ink:#F5F5F7; --muted:#A1A1AA; --dim:#71717A; --gold:#D4A437; --gold-2:#F0C96A; --gold-d:#A97B17;
+  --f-display:"Outfit",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif; --ff-max:1360px;
+  --fx-cyan:#42C7E8; --fx-navy:#083B4C;
+}
+body{font-family:var(--f-body);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.5;font-size:14.5px;}
+a{color:inherit;text-decoration:none;}
+h1,h2,h3,h4{font-family:var(--f-display);margin:0;}
+.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+.btn{font:600 14px var(--f-body);padding:10px 16px;border-radius:999px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:transform .15s;}
+.btn:hover{transform:translateY(-1px);}
+.btn--gold{background:linear-gradient(100deg,var(--gold-d),var(--gold) 50%,var(--gold-2));color:#0B0B0B;}
+.btn--line{background:transparent;color:var(--ink);border-color:var(--line-2);}
+.btn--wa{background:#25D366;color:#05210F;}
+
+.fxbar{background:var(--fx-navy);color:#fff;font-size:13px;}
+.fxbar .ff-container{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding-block:9px;text-align:center;}
+.fxbar a{color:var(--fx-cyan);font-weight:600;}
+
+.top{border-bottom:1px solid var(--line);background:var(--bg-2);position:sticky;top:0;z-index:30;}
+.top .ff-container{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-block:10px;}
+.top__b{display:flex;align-items:center;gap:12px;}
+.top__b img{width:46px;height:46px;}
+.top__b b{font-family:var(--f-display);font-size:17px;display:block;}
+.top__b small{color:var(--muted);}
+.top__r{display:flex;gap:10px;align-items:center;}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--gold-d),var(--gold-2));color:#111;display:grid;place-items:center;font-weight:700;font-family:var(--f-display);}
+
+main{padding-block:24px 60px;}
+.kpis{--ff-min:150px;margin-bottom:22px;}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;}
+.kpi span{color:var(--muted);font-size:12.5px;}
+.kpi b{display:block;font-family:var(--f-display);font-size:28px;margin-top:4px;}
+.kpi small{font-size:12px;color:#86EFAC;}
+.kpi small.bad{color:#FCA5A5;}
+
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;}
+.tab{border:1px solid var(--line-2);background:transparent;color:var(--muted);border-radius:999px;padding:8px 14px;font:500 13.5px var(--f-body);cursor:pointer;display:inline-flex;gap:6px;align-items:center;}
+.tab[aria-pressed="true"]{background:var(--ink);color:#0B0B0B;border-color:var(--ink);}
+.tab i{font-style:normal;font-size:11.5px;background:rgba(255,255,255,.1);border-radius:999px;padding:1px 7px;}
+.tab[aria-pressed="true"] i{background:rgba(0,0,0,.12);}
+
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;}
+table{width:100%;border-collapse:collapse;}
+th{text-align:left;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:600;padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap;}
+td{padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:middle;}
+tbody tr{cursor:pointer;transition:background .15s;}
+tbody tr:hover{background:rgba(255,255,255,.03);}
+tbody tr.new{animation:hl 2.4s ease;}
+@keyframes hl{0%,40%{background:rgba(212,164,55,.18)}100%{background:transparent}}
+td b{font-weight:600;}
+td small{display:block;color:var(--muted);font-size:12.5px;}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;}
+.pill--grande{background:rgba(239,68,68,.16);color:#FCA5A5;}
+.pill--estandar{background:rgba(34,197,94,.14);color:#86EFAC;}
+.pill--instalacion{background:rgba(59,130,246,.16);color:#93C5FD;}
+.pill--ingenieria{background:rgba(212,164,55,.16);color:var(--gold-2);}
+.canal{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;white-space:nowrap;}
+.state{font-size:13px;white-space:nowrap;}
+.state::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-right:7px;vertical-align:middle;}
+.state.ok::before{background:#22C55E;} .state.wait::before{background:#F59E0B;} .state.hot::before{background:#EF4444;}
+
+.side h3{font-size:15px;margin-bottom:12px;}
+.feed{list-style:none;margin:0;padding:0;display:grid;gap:10px;}
+.feed li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:13px;}
+.feed li b{display:block;font-size:13.5px;margin-bottom:2px;}
+.feed li span{color:var(--muted);}
+.feed li time{display:block;color:var(--dim);font-size:11.5px;margin-top:4px;}
+.feed .wa{border-left:3px solid #25D366;} .feed .ml{border-left:3px solid var(--fx-cyan);} .feed .ai{border-left:3px solid var(--gold);}
+
+/* Drawer */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;}
+.scrim.on{opacity:1;pointer-events:auto;}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);background:var(--bg-2);border-left:1px solid var(--line-2);z-index:61;transform:translateX(100%);transition:transform .25s ease;overflow-y:auto;}
+.drawer.on{transform:none;}
+.dr__h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg-2);z-index:2;}
+.dr__h h2{font-size:21px;}
+.dr__h small{color:var(--muted);}
+.x{width:38px;height:38px;border-radius:50%;border:1px solid var(--line-2);background:transparent;color:var(--ink);font-size:20px;cursor:pointer;flex:none;}
+.dr__b{padding:22px;display:grid;gap:18px;}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;}
+.sec h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:10px;font-family:var(--f-body);}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:13.5px;}
+.kv span{color:var(--muted);}
+.ai{border-color:rgba(212,164,55,.35);background:rgba(212,164,55,.05);}
+.ai p{margin:6px 0 0;color:var(--muted);font-size:13.5px;}
+.qt{width:100%;font-size:13px;}
+.qt td{padding:7px 0;border-bottom:1px solid var(--line);cursor:default;}
+.qt td:last-child{text-align:right;white-space:nowrap;padding-left:10px;}
+.qt tr.tot td{border:0;font-weight:700;font-family:var(--f-display);font-size:16px;padding-top:10px;}
+.mg{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:var(--muted);}
+.mg input{flex:1;accent-color:var(--gold);}
+.sel{width:100%;background:var(--bg);border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;color:var(--ink);font:inherit;}
+.acts{display:flex;flex-wrap:wrap;gap:10px;}
+.tline{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:13px;}
+.tline li{display:flex;gap:10px;color:var(--muted);}
+.tline li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold);margin-top:6px;flex:none;}
+.tline b{color:var(--ink);font-weight:600;}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#111;border:1px solid rgba(34,197,94,.5);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;z-index:80;opacity:0;transition:all .25s;max-width:calc(100vw - 32px);}
+.toast.on{opacity:1;transform:translate(-50%,0);}
+.note{font-size:12px;color:var(--dim);margin-top:26px;text-align:center;}
+.layout{grid-template-columns:minmax(0,1fr) 300px;}
+@media(max-width:900px){ .layout{grid-template-columns:1fr;} }
+@media(max-width:700px){ .hide-sm{display:none;} .top__b small{display:none;} }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M3.5 20.5 5 16a8.5 8.5 0 1 1 3.2 3.1z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18 9 12l6-6"/></symbol>
+</svg>
+
+<div class="fxbar"><div class="ff-container"><span><b>Demo FishFlow</b> · Así vería Daniel sus solicitudes. Lo que envíes en el cotizador del sitio aparece aquí.</span><a href="index.html#cotizar">← Probar el cotizador</a></div></div>
+
+<header class="top">
+  <div class="ff-container">
+    <div class="top__b"><img src="img/logo.webp" alt="DG AudioSound" width="46" height="46"><div><b>Panel de proyectos</b><small>DG AudioSound · solo para tu equipo</small></div></div>
+    <div class="top__r">
+      <button class="btn btn--gold" id="sim"><svg class="ico"><use href="#i-plus"/></svg><span class="hide-sm">Simular lead entrante</span></button>
+      <div class="avatar" title="Daniel">D</div>
+    </div>
+  </div>
+</header>
+
+<main class="ff-container">
+  <div class="ff-grid kpis" id="kpis"></div>
+
+  <div class="ff-shell layout">
+    <section>
+      <div class="toolbar">
+        <div class="tabs" id="tabs"></div>
+      </div>
+      <div class="box ff-tablewrap" style="--ff-tablemin:760px">
+        <table>
+          <thead><tr><th>Folio · cliente</th><th>Proyecto</th><th>Canal</th><th>Clasificación</th><th>Estado</th><th style="text-align:right">Valor est.</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <aside class="side">
+      <h3>Avisos enviados</h3>
+      <ul class="feed" id="feed"></ul>
+    </aside>
+  </div>
+  <p class="note">Demo ilustrativo: clientes, proyectos y montos son de ejemplo. Panel desarrollado por FishFlow · Siempre Adelante.</p>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" role="dialog" aria-label="Detalle del proyecto"></aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="shared.js"></script>
+<script>
+(function(){
+  var H=3600e3, now=Date.now();
+  function ago(h){return new Date(now-h*H).toISOString();}
+  var SEED=[
+    {folio:'DG-2026-141',fecha:ago(.3),canal:'WhatsApp',area:'negocios',aplicacion:'Restaurante',tamano:'grande',necesidad:'completo',presupuesto:'150+',cuando:'mes',nombre:'Mariana Ortega',empresa:'Cadena de restaurantes (5 sucursales)',ciudad:'CDMX',detalles:'Queremos el mismo audio ambiental y pantallas para partidos en las 5 sucursales.'},
+    {folio:'DG-2026-140',fecha:ago(1.2),canal:'Correo',area:'negocios',aplicacion:'Clínica o consultorio',tamano:'mediano',necesidad:'completo',presupuesto:'30-80',cuando:'mes',nombre:'Dra. Paula Reyes',empresa:'Clínica dental',ciudad:'CDMX',detalles:'Audio ambiental discreto y económico para 3 consultorios y recepción.'},
+    {folio:'DG-2026-139',fecha:ago(2.5),canal:'Sitio web',area:'corporativo',aplicacion:'Oficinas',tamano:'chico',necesidad:'instalacion',presupuesto:'-30',cuando:'urgente',nombre:'Jorge Salinas',empresa:'Despacho contable',ciudad:'CDMX',detalles:'Ordenar el cableado de la sala de juntas, ya tenemos el equipo.'},
+    {folio:'DG-2026-138',fecha:ago(5),canal:'Sitio web',area:'residencial',aplicacion:'Cine en casa',tamano:'mediano',necesidad:'completo',presupuesto:'80-150',cuando:'planeando',nombre:'Andrés Villalobos',empresa:'',ciudad:'CDMX',detalles:'Family room de 5x6 m, quiero proyector y 5.1.'},
+    {folio:'DG-2026-137',fecha:ago(8),canal:'WhatsApp',area:'corporativo',aplicacion:'Auditorio',tamano:'grande',necesidad:'completo',presupuesto:'150+',cuando:'mes',nombre:'Lic. Fernanda Cruz',empresa:'Corporativo Santa Fe',ciudad:'CDMX',detalles:'Auditorio para 250 personas, microfonía y transmisión.'},
+    {folio:'DG-2026-136',fecha:ago(20),canal:'Sitio web',area:'negocios',aplicacion:'Gimnasio',tamano:'mediano',necesidad:'completo',presupuesto:'80-150',cuando:'mes',nombre:'Rubén Torres',empresa:'Box & Fit',ciudad:'Nayarit',detalles:'Audio por zonas y micrófono inalámbrico para instructores.'},
+    {folio:'DG-2026-135',fecha:ago(26),canal:'Sitio web',area:'eventos',aplicacion:'Podcast',tamano:'chico',necesidad:'equipo',presupuesto:'-30',cuando:'mes',nombre:'Sofía Méndez',empresa:'',ciudad:'Guadalajara',detalles:'Estudio de podcast para 2 personas.'},
+    {folio:'DG-2026-134',fecha:ago(30),canal:'Correo',area:'residencial',aplicacion:'Terrazas y jardín',tamano:'chico',necesidad:'completo',presupuesto:'30-80',cuando:'planeando',nombre:'Carlos Ibarra',empresa:'',ciudad:'Edomex',detalles:'Terraza con asador, sonido para exteriores.'},
+    {folio:'DG-2026-133',fecha:ago(49),canal:'WhatsApp',area:'corporativo',aplicacion:'Sala de juntas',tamano:'grande',necesidad:'completo',presupuesto:'80-150',cuando:'urgente',nombre:'Ing. Ramiro Lozano',empresa:'Asociación empresarial',ciudad:'CDMX',detalles:'Sala de consejo, 12 partidas de equipo ya definidas.'}
+  ];
+  var ESTADOS={grande:'Nuevo · para Daniel',estandar:'Estimado enviado',instalacion:'Asignado a Isaac',ingenieria:'Ingeniería solicitada'};
+  var CLASE={'Nuevo · para Daniel':'hot','Por aprobar':'wait','Estimado enviado':'ok','Cotización enviada':'ok','Asignado a Isaac':'ok','Ingeniería solicitada':'wait','Aprobada · agendada':'ok'};
+  SEED.forEach(function(l,i){var c=DG.clasificar(l);l.id=i+1;l.clasif=c.tipo;l.estado=ESTADOS[c.tipo];l.total=DG.cotizar(l).total;});
+  SEED[3].estado='Por aprobar'; SEED[7].estado='Cotización enviada'; SEED[8].estado='Por aprobar';
+
+  var leads, filter='todos', overrides={};
+  try{overrides=JSON.parse(localStorage.getItem('dg_demo_over')||'{}');}catch(e){}
+  function all(){
+    var mine=DG.load(); leads=mine.concat(SEED);
+    leads.forEach(function(l){var o=overrides[l.folio]; if(o){for(var k in o)l[k]=o[k];}});
+    return leads;
+  }
+  function saveOver(f,obj){overrides[f]=Object.assign(overrides[f]||{},obj);try{localStorage.setItem('dg_demo_over',JSON.stringify(overrides));}catch(e){}}
+
+  function rel(iso){var m=Math.round((Date.now()-new Date(iso))/6e4); if(m<1)return 'ahora'; if(m<60)return 'hace '+m+' min'; var h=Math.round(m/60); if(h<24)return 'hace '+h+' h'; return 'hace '+Math.round(h/24)+' d';}
+  function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  var ICON={'Sitio web':'i-web','WhatsApp':'i-wa','Correo':'i-mail'};
+  var LABEL={grande:'Proyecto grande',estandar:'Estándar',instalacion:'Solo instalación',ingenieria:'Requiere ingeniería'};
+
+  function kpis(){
+    var hoy=leads.filter(function(l){return Date.now()-new Date(l.fecha)<24*H;}).length;
+    var g=leads.filter(function(l){return l.clasif==='grande'&&/Nuevo/.test(l.estado);}).length;
+    var ap=leads.filter(function(l){return l.estado==='Por aprobar';}).length;
+    var pipe=leads.reduce(function(s,l){return s+(l.total||0);},0);
+    document.getElementById('kpis').innerHTML=
+      '<div class="kpi"><span>Solicitudes últimas 24 h</span><b>'+hoy+'</b><small>todas con folio</small></div>'+
+      '<div class="kpi"><span>Primera respuesta promedio</span><b>4 min</b><small>antes: hasta 7 días</small></div>'+
+      '<div class="kpi"><span>Grandes esperando a Daniel</span><b>'+g+'</b><small class="'+(g?'bad':'')+'">'+(g?'atiéndelos hoy':'al día')+'</small></div>'+
+      '<div class="kpi"><span>Cotizaciones por aprobar</span><b>'+ap+'</b><small>borrador listo</small></div>'+
+      '<div class="kpi"><span>Valor en pipeline</span><b>'+DG.money(pipe).replace(' MXN','')+'</b><small>MXN con IVA</small></div>';
+  }
+  function tabs(){
+    var c=function(f){return leads.filter(f).length;};
+    var T=[['todos','Todos',leads.length],['grande','Para ti',c(function(l){return l.clasif==='grande';})],['aprobar','Por aprobar',c(function(l){return l.estado==='Por aprobar';})],['estandar','Automáticos',c(function(l){return l.clasif==='estandar';})],['instalacion','Isaac',c(function(l){return l.clasif==='instalacion';})],['ingenieria','Proveedor',c(function(l){return l.clasif==='ingenieria';})]];
+    document.getElementById('tabs').innerHTML=T.map(function(t){return '<button class="tab" data-f="'+t[0]+'" aria-pressed="'+(filter===t[0])+'">'+t[1]+' <i>'+t[2]+'</i></button>';}).join('');
+  }
+  function rows(hl){
+    var L=leads.filter(function(l){return filter==='todos'||(filter==='aprobar'?l.estado==='Por aprobar':l.clasif===filter);});
+    document.getElementById('rows').innerHTML=L.map(function(l){
+      return '<tr data-f="'+l.folio+'"'+(l.folio===hl?' class="new"':'')+'><td><b>'+esc(l.empresa||l.nombre)+'</b><small>'+l.folio+' · '+rel(l.fecha)+'</small></td><td>'+esc(l.aplicacion)+'<small>'+esc(l.ciudad)+'</small></td><td><span class="canal"><svg class="ico"><use href="#'+ICON[l.canal]+'"/></svg>'+l.canal+'</span></td><td><span class="pill pill--'+l.clasif+'">'+LABEL[l.clasif]+'</span></td><td><span class="state '+(CLASE[l.estado]||'')+'">'+l.estado+'</span></td><td style="text-align:right;white-space:nowrap">'+DG.money(l.total).replace(' MXN','')+'</td></tr>';
+    }).join('')||'<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:30px">Nada por aquí.</td></tr>';
+  }
+  function feed(){
+    var items=[];
+    leads.slice(0,7).forEach(function(l){
+      var c=l.clasif;
+      if(c==='grande')items.push(['wa','WhatsApp a Daniel','🔴 Proyecto grande: '+(l.empresa||l.nombre)+' · '+l.aplicacion,l.fecha]);
+      else if(c==='instalacion')items.push(['wa','WhatsApp a Isaac','Trabajo nuevo en '+l.ciudad+': '+l.aplicacion+'. Agenda fecha con el cliente.',l.fecha]);
+      else if(c==='ingenieria')items.push(['ml','Correo a Dextra · Steven','Ingeniería para '+l.aplicacion+' ('+l.folio+')',l.fecha]);
+      else items.push(['ai','Estimado enviado al cliente',(l.nombre)+' recibió su rango por WhatsApp',l.fecha]);
+    });
+    document.getElementById('feed').innerHTML=items.map(function(i){return '<li class="'+i[0]+'"><b>'+i[1]+'</b><span>'+esc(i[2])+'</span><time>'+rel(i[3])+'</time></li>';}).join('');
+  }
+  function render(hl){all();kpis();tabs();rows(hl);feed();}
+
+  /* Drawer */
+  var dr=document.getElementById('drawer'), scrim=document.getElementById('scrim'), margen=30;
+  function open(folio){
+    var l=leads.find(function(x){return x.folio===folio;}); if(!l)return;
+    var c=DG.clasificar(l);
+    function q(){
+      var base=DG.cotizar(l), f=(1+margen/100)/1.30;
+      var parts=base.partidas.map(function(p){var u=/Instalación|instalación|acomodo/.test(p.desc)?p.unit:p.unit*f;return {d:p.desc,c:p.cant,u:u};});
+      var sub=parts.reduce(function(s,p){return s+p.c*p.u;},0);
+      return '<table class="qt">'+parts.map(function(p){return '<tr><td>'+p.c+' × '+p.d+'</td><td>'+DG.money(p.c*p.u).replace(' MXN','')+'</td></tr>';}).join('')+
+        '<tr><td>Subtotal</td><td>'+DG.money(sub).replace(' MXN','')+'</td></tr><tr><td>IVA 16%</td><td>'+DG.money(sub*.16).replace(' MXN','')+'</td></tr><tr class="tot"><td>Total</td><td>'+DG.money(sub*1.16)+'</td></tr></table>';
+    }
+    var resumen={grande:'Cliente con varias ubicaciones o proyecto de alto valor. Conviene llamada de Daniel hoy y visita técnica.',estandar:'Proyecto típico. El cliente ya recibió un rango; falta tu visto bueno para mandar la cotización formal.',instalacion:'Solo mano de obra con equipo del cliente. Isaac ya tiene el contacto para acordar fecha.',ingenieria:'Requiere diseño técnico; se pidió la ingeniería al proveedor con todos los datos.'}[l.clasif];
+    dr.innerHTML='<div class="dr__h"><div><small>'+l.folio+' · '+l.canal+' · '+rel(l.fecha)+'</small><h2>'+esc(l.empresa||l.nombre)+'</h2><span class="pill pill--'+l.clasif+'" style="margin-top:8px">'+LABEL[l.clasif]+'</span></div><button class="x" id="x" aria-label="Cerrar">×</button></div>'+
+    '<div class="dr__b">'+
+      '<div class="sec ai"><h4>✦ Resumen de la IA</h4><b>'+esc(l.aplicacion)+' · '+esc(l.ciudad)+'</b><p>'+esc(l.nombre)+(l.empresa?' ('+esc(l.empresa)+')':'')+' busca '+({completo:'equipo e instalación',equipo:'solo el equipo',instalacion:'solo la instalación'}[l.necesidad])+' para un espacio '+({chico:'chico',mediano:'mediano',grande:'grande',nose:'de tamaño por definir'}[l.tamano])+', '+({urgente:'para esta semana',mes:'para este mes',planeando:'sin prisa'}[l.cuando])+'. '+resumen+'</p><p><b style="color:var(--ink)">Por qué esta ruta:</b> '+c.razon+'</p></div>'+
+      '<div class="sec"><h4>Lo que pidió</h4><div class="kv"><span>Contacto</span><b>'+esc(l.nombre)+'</b><span>WhatsApp</span><b>'+esc(l.whatsapp||'55 •••• ••••')+'</b><span>Espacio</span><b>'+DG.AREAS[l.area].nombre+'</b><span>Tamaño</span><b>'+({chico:'Chico',mediano:'Mediano',grande:'Grande',nose:'No sabe'}[l.tamano])+'</b><span>Necesita</span><b>'+({completo:'Equipo + instalación',equipo:'Solo equipo',instalacion:'Solo instalación'}[l.necesidad])+'</b><span>Presupuesto</span><b>'+({'-30':'< $30 mil','30-80':'$30–80 mil','80-150':'$80–150 mil','150+':'> $150 mil','nose':'No sabe'}[l.presupuesto])+'</b><span>Cuándo</span><b>'+({urgente:'Esta semana',mes:'Este mes',planeando:'Planeando'}[l.cuando])+'</b></div>'+(l.detalles?'<p style="margin:12px 0 0;color:var(--muted)">“'+esc(l.detalles)+'”</p>':'')+'</div>'+
+      '<div class="sec"><h4>Borrador de cotización · tus reglas</h4><div id="qt">'+q()+'</div><div class="mg"><span>Margen</span><input type="range" min="15" max="45" value="'+margen+'" id="mg"><b id="mgv">'+margen+'%</b></div></div>'+
+      '<div class="sec"><h4>Asignar a</h4><select class="sel" id="asg"><option>Daniel</option><option'+(l.clasif==='instalacion'?' selected':'')+'>Isaac (técnico)</option><option'+(l.clasif==='ingenieria'?' selected':'')+'>Dextra · Steven</option><option>San Gabriel · Óscar</option></select></div>'+
+      '<div class="acts"><button class="btn btn--gold" id="ok">Aprobar y enviar por WhatsApp</button><a class="btn btn--wa" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('Hola '+l.nombre.split(' ')[0]+', soy Daniel de DG AudioSound. Recibí tu solicitud '+l.folio+'…')+'">Escribirle</a></div>'+
+      '<div class="sec"><h4>Historial</h4><ul class="tline"><li><span><b>Solicitud recibida</b> por '+l.canal+' · '+rel(l.fecha)+'</span></li><li><span><b>Clasificada por IA</b> como '+LABEL[l.clasif]+' (en segundos)</span></li><li><span><b>Confirmación al cliente</b> por WhatsApp y correo</span></li><li><span><b>Estado actual:</b> '+l.estado+'</span></li></ul></div>'+
+    '</div>';
+    dr.classList.add('on'); scrim.classList.add('on'); dr.setAttribute('aria-hidden','false');
+    document.getElementById('x').onclick=close;
+    document.getElementById('mg').oninput=function(){margen=+this.value;document.getElementById('mgv').textContent=margen+'%';document.getElementById('qt').innerHTML=q();};
+    document.getElementById('asg').onchange=function(){toast('Asignado a '+this.value+' · se le avisó por WhatsApp');};
+    document.getElementById('ok').onclick=function(){saveOver(l.folio,{estado:'Cotización enviada'});toast('Cotización '+l.folio+' enviada a '+l.nombre.split(' ')[0]+' por WhatsApp y correo');close();render();};
+  }
+  function close(){dr.classList.remove('on');scrim.classList.remove('on');dr.setAttribute('aria-hidden','true');}
+  scrim.onclick=close; document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+
+  var tt; function toast(m){var t=document.getElementById('toast');t.textContent='✓ '+m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on');},2800);}
+
+  document.getElementById('rows').addEventListener('click',function(e){var tr=e.target.closest('tr[data-f]');if(tr)open(tr.getAttribute('data-f'));});
+  document.getElementById('tabs').addEventListener('click',function(e){var b=e.target.closest('.tab');if(!b)return;filter=b.getAttribute('data-f');tabs();rows();});
+
+  /* Simular lead entrante (multicanal) */
+  var POOL=[
+    {canal:'WhatsApp',area:'negocios',aplicacion:'Bar o antro',tamano:'grande',necesidad:'completo',presupuesto:'150+',cuando:'urgente',nombre:'Héctor Juárez',empresa:'Bar en Roma Norte',ciudad:'CDMX',detalles:'Pista y barra, subwoofers e iluminación.'},
+    {canal:'Correo',area:'residencial',aplicacion:'Audio distribuido',tamano:'mediano',necesidad:'completo',presupuesto:'30-80',cuando:'mes',nombre:'Lucía Herrera',empresa:'',ciudad:'Querétaro',detalles:'Música en sala, cocina y recámara principal.'},
+    {canal:'WhatsApp',area:'residencial',aplicacion:'Home office',tamano:'chico',necesidad:'instalacion',presupuesto:'-30',cuando:'urgente',nombre:'Miguel Ángel Soto',empresa:'',ciudad:'CDMX',detalles:'Montar pantalla y ocultar cables.'},
+    {canal:'Sitio web',area:'corporativo',aplicacion:'Sala de juntas',tamano:'mediano',necesidad:'completo',presupuesto:'80-150',cuando:'mes',nombre:'Diana Paredes',empresa:'Agencia de viajes',ciudad:'CDMX',detalles:'Videoconferencia para 10 personas.'}
+  ], pi=0;
+  document.getElementById('sim').onclick=function(){
+    var l=Object.assign({},POOL[pi++%POOL.length]);
+    l.id=Date.now();l.folio=DG.folio();l.fecha=new Date().toISOString();
+    var c=DG.clasificar(l);l.clasif=c.tipo;l.estado=ESTADOS[c.tipo];l.total=DG.cotizar(l).total;
+    DG.add(l); filter='todos'; render(l.folio);
+    toast('Nuevo lead por '+l.canal+' · clasificado como '+LABEL[c.tipo]+' → '+c.ruta);
+  };
+
+  var qp=new URLSearchParams(location.search).get('folio');
+  render(qp); if(qp)setTimeout(function(){open(qp);},500);
+})();
+</script>
+</body>
+</html>

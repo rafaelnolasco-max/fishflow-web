@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DG AudioSound · Audio, video e iluminación profesional (demo FishFlow)</title>
+<meta name="description" content="Demo preparado por FishFlow: el sitio de DG AudioSound con cotizador inteligente y atención automática de solicitudes." />
+<meta name="robots" content="noindex" />
+<link rel="icon" href="img/icon.png" />
+<link rel="apple-touch-icon" href="img/apple-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   1) RESPONSIVE BASE  ·  (copia idéntica de demos/_template/responsive-base.css)
+   ============================================================ */
+*{box-sizing:border-box;}
+*,*::before,*::after{min-width:0;}
+html,body{margin:0;padding:0;overflow-x:hidden;max-width:100%;}
+img,svg,video,canvas,iframe{max-width:100%;}
+img,svg,video{display:block;height:auto;}
+.ff-container{width:100%;max-width:var(--ff-max,1280px);margin-inline:auto;padding-inline:var(--ff-pad,clamp(18px,4vw,56px));}
+.ff-grid{display:grid;gap:var(--ff-gap,18px);grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ff-min,240px)),1fr));}
+.ff-grid--sm{--ff-min:170px;}
+.ff-grid--md{--ff-min:240px;}
+.ff-grid--lg{--ff-min:300px;}
+.ff-tablewrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.ff-tablewrap > table{min-width:var(--ff-tablemin,520px);}
+.ff-shell{display:grid;gap:var(--ff-gap,24px);align-items:start;grid-template-columns:var(--ff-side,260px) minmax(0,1fr);}
+.ff-shell--3{grid-template-columns:var(--ff-side,260px) minmax(0,1fr) var(--ff-right,300px);}
+.ff-h1{font-size:clamp(32px,5vw,64px);line-height:1.02;letter-spacing:-.02em;}
+.ff-h2{font-size:clamp(26px,3.6vw,46px);line-height:1.06;letter-spacing:-.02em;}
+.ff-lede{font-size:clamp(15px,1.4vw,19px);line-height:1.55;}
+@media(max-width:900px){ .ff-shell,.ff-shell--3{grid-template-columns:1fr;} }
+@media(max-width:600px){
+  :root{--ff-pad:18px;}
+  .ff-hide-mobile{display:none !important;}
+  .ff-stack-mobile{flex-direction:column !important;align-items:stretch !important;}
+  .ff-stack-mobile > *{width:100% !important;}
+  .ff-grid{--ff-gap:14px;}
+}
+
+/* ============================================================
+   2) TOKENS · marca DG AudioSound (de dgaudiosound.com)
+   ============================================================ */
+:root{
+  --bg:#050505; --bg-2:#0D0D0F; --card:#121215; --line:rgba(255,255,255,.09); --line-2:rgba(255,255,255,.16);
+  --ink:#F5F5F7; --muted:#A1A1AA; --dim:#71717A;
+  --gold:#D4A437; --gold-2:#F0C96A; --gold-d:#A97B17; --silver:#C1C1CF;
+  --wa:#25D366;
+  --f-display:"Outfit",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif;
+  --ff-max:1240px;
+  --fx-cyan:#42C7E8; --fx-orange:#FF8A2A; --fx-navy:#083B4C;
+}
+body{font-family:var(--f-body);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.55;}
+a{color:inherit;text-decoration:none;}
+h1,h2,h3,h4{font-family:var(--f-display);margin:0;font-weight:700;letter-spacing:-.01em;}
+.gold{background:linear-gradient(100deg,var(--gold-d),var(--gold-2) 45%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+.btn{font-family:var(--f-body);font-weight:600;font-size:15px;padding:14px 22px;border-radius:999px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;transition:transform .15s,background .2s,border-color .2s;}
+.btn:hover{transform:translateY(-1px);}
+.btn--gold{background:linear-gradient(100deg,var(--gold-d),var(--gold) 50%,var(--gold-2));color:#0B0B0B;}
+.btn--line{background:transparent;color:var(--ink);border-color:var(--line-2);}
+.btn--wa{background:var(--wa);color:#05210F;}
+.eyebrow{font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:var(--gold);}
+.section{padding-block:clamp(60px,8vw,110px);}
+.section__head{max-width:680px;margin-bottom:clamp(28px,4vw,48px);}
+.section__head h2{margin:12px 0;}
+.section__head p{color:var(--muted);margin:0;}
+.new{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fx-cyan);border:1px dashed rgba(66,199,232,.55);border-radius:999px;padding:3px 9px;vertical-align:middle;}
+
+/* Barra FishFlow */
+.fxbar{background:var(--fx-navy);color:#fff;font-size:13px;}
+.fxbar__in{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding-block:9px;text-align:center;}
+.fxbar__logo{height:18px;width:auto;filter:brightness(0) invert(1);}
+.fxbar a{color:var(--fx-cyan);font-weight:600;white-space:nowrap;}
+
+/* Nav */
+.nav{position:sticky;top:0;z-index:40;background:rgba(5,5,5,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);}
+.nav__in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:10px;}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand img{width:56px;height:56px;}
+.nav__links{display:flex;gap:26px;font-size:14.5px;font-weight:500;}
+.nav__links a{color:var(--muted);transition:color .2s;}
+.nav__links a:hover{color:var(--ink);}
+.nav__right{display:flex;align-items:center;gap:10px;}
+.nav .btn{padding:11px 18px;font-size:14px;}
+.burger{display:none;border:1px solid var(--line-2);background:transparent;color:var(--ink);width:44px;height:44px;border-radius:12px;align-items:center;justify-content:center;cursor:pointer;}
+.mmenu{display:none;border-top:1px solid var(--line);background:var(--bg);}
+.mmenu.open{display:block;}
+.mmenu .ff-container{display:flex;flex-direction:column;padding-block:10px 20px;}
+.mmenu a{padding:14px 0;border-bottom:1px solid var(--line);font-weight:500;}
+.mmenu .btn{margin-top:14px;border-bottom:0;}
+@media(max-width:960px){ .nav__links,.nav__right .btn--line{display:none;} .burger{display:inline-flex;} }
+@media(max-width:600px){ .nav__right .btn--gold{display:none;} .brand img{width:48px;height:48px;} }
+
+/* Hero */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto auto;width:720px;height:720px;border-radius:50%;background:radial-gradient(closest-side,rgba(212,164,55,.18),transparent);pointer-events:none;}
+.hero__in{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(28px,5vw,64px);align-items:center;padding-block:clamp(48px,7vw,96px);position:relative;}
+.hero h1{margin:16px 0 18px;}
+.hero__lede{color:var(--muted);max-width:56ch;margin:0 0 28px;}
+.hero__cta{display:flex;flex-wrap:wrap;gap:12px;}
+.trust{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:30px;font-size:13.5px;color:var(--silver);}
+.trust span{display:flex;align-items:center;gap:8px;}
+.trust .ico{color:var(--gold);width:18px;height:18px;}
+.hcard{background:linear-gradient(180deg,#141417,#0C0C0E);border:1px solid var(--line-2);border-radius:24px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.55);}
+.hcard__t{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin-bottom:14px;}
+.live{display:inline-flex;align-items:center;gap:7px;color:#86EFAC;font-weight:600;}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:pulse 1.8s infinite;}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.hrow{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line);}
+.hrow:first-of-type{border-top:0;}
+.hrow__i{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:rgba(212,164,55,.12);color:var(--gold);flex:none;}
+.hrow b{display:block;font-size:14.5px;}
+.hrow small{color:var(--muted);font-size:13px;}
+.hcard .btn{width:100%;margin-top:14px;}
+@media(max-width:900px){ .hero__in{grid-template-columns:1fr;} }
+
+/* Áreas */
+.areas{--ff-min:260px;}
+.area{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s,transform .2s;}
+.area:hover{border-color:rgba(212,164,55,.55);transform:translateY(-3px);}
+.area img{width:100%;aspect-ratio:3/2;object-fit:cover;}
+.area__b{padding:20px;display:flex;flex-direction:column;gap:10px;flex:1;}
+.area__n{font-size:12px;color:var(--gold);font-weight:700;letter-spacing:.14em;}
+.area h3{font-size:21px;}
+.area p{color:var(--muted);font-size:14.5px;margin:0;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;}
+.chip{font-size:12px;border:1px solid var(--line-2);border-radius:999px;padding:4px 10px;color:var(--silver);}
+.area .btn{margin-top:auto;align-self:flex-start;padding:10px 16px;font-size:14px;}
+
+/* Proceso */
+.steps{counter-reset:s;--ff-min:200px;}
+.step{background:var(--bg-2);border:1px solid var(--line);border-radius:20px;padding:22px;position:relative;}
+.step::before{counter-increment:s;content:"0" counter(s);font-family:var(--f-display);font-weight:800;font-size:34px;color:transparent;-webkit-text-stroke:1px rgba(212,164,55,.7);display:block;margin-bottom:10px;}
+.step h3{font-size:17px;margin-bottom:6px;}
+.step p{margin:0;color:var(--muted);font-size:14px;}
+
+/* Por qué */
+.why{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(28px,5vw,64px);align-items:start;}
+.why__list{display:grid;gap:12px;}
+.why__item{display:flex;gap:14px;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--bg-2);}
+.why__item .ico{color:var(--gold);margin-top:2px;}
+.why__item b{display:block;margin-bottom:2px;}
+.why__item span{color:var(--muted);font-size:14px;}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:26px;}
+.stat div{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--bg-2);}
+.stat b{font-family:var(--f-display);font-size:28px;display:block;}
+.stat span{font-size:12.5px;color:var(--muted);}
+@media(max-width:900px){ .why{grid-template-columns:1fr;} }
+@media(max-width:600px){ .stat{grid-template-columns:1fr;} }
+
+/* Proyectos tipo */
+.proj{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:10px;}
+.proj__tag{font-size:12px;color:var(--gold);font-weight:600;}
+.proj h3{font-size:19px;}
+.proj ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px;}
+.proj__meta{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--silver);border-top:1px solid var(--line);padding-top:12px;margin-top:auto;}
+
+/* Marcas */
+.brands{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:center;font-family:var(--f-display);font-weight:600;font-size:clamp(16px,2vw,22px);color:#6B6B75;letter-spacing:.04em;}
+.brands span{transition:color .2s;}
+.brands span:hover{color:var(--gold);}
+
+/* Cotizador */
+.quote{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(24px,4vw,56px);align-items:start;}
+.quote__aside{position:sticky;top:110px;}
+.quote__aside ul{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:12px;}
+.quote__aside li{display:flex;gap:10px;color:var(--silver);font-size:14.5px;}
+.quote__aside li .ico{color:var(--gold);}
+.wiz{background:linear-gradient(180deg,#131316,#0C0C0E);border:1px solid var(--line-2);border-radius:26px;padding:clamp(18px,3vw,32px);}
+.prog{display:flex;gap:6px;margin-bottom:22px;}
+.prog i{flex:1;height:4px;border-radius:4px;background:var(--line-2);}
+.prog i.on{background:var(--gold);}
+.wiz__k{font-size:12px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;font-weight:600;}
+.wiz h3{font-size:22px;margin:6px 0 18px;}
+.pane{display:none;}
+.pane.on{display:block;animation:fade .25s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));}
+.opt{border:1px solid var(--line-2);background:var(--bg-2);border-radius:16px;padding:14px 16px;cursor:pointer;text-align:left;color:var(--ink);font:inherit;transition:border-color .15s,background .15s;}
+.opt b{display:block;font-family:var(--f-display);font-size:16px;}
+.opt small{color:var(--muted);font-size:12.5px;}
+.opt[aria-pressed="true"]{border-color:var(--gold);background:rgba(212,164,55,.08);}
+.opt:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+.lbl{display:block;font-size:13px;color:var(--silver);margin:18px 0 8px;font-weight:500;}
+.lbl:first-child{margin-top:0;}
+.field{width:100%;background:var(--bg);border:1px solid var(--line-2);border-radius:12px;padding:13px 14px;color:var(--ink);font:inherit;font-size:15px;}
+.field:focus{outline:none;border-color:var(--gold);}
+textarea.field{min-height:96px;resize:vertical;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:600px){ .row2{grid-template-columns:1fr;} }
+.drop{border:1px dashed var(--line-2);border-radius:12px;padding:14px;text-align:center;color:var(--muted);font-size:13.5px;cursor:pointer;}
+.wiz__nav{display:flex;justify-content:space-between;gap:10px;margin-top:24px;}
+.wiz__nav .btn{min-width:130px;}
+.err{color:#FCA5A5;font-size:13px;margin-top:10px;min-height:18px;}
+.fine{font-size:12px;color:var(--dim);margin-top:12px;}
+@media(max-width:900px){ .quote{grid-template-columns:1fr;} .quote__aside{position:static;} }
+
+/* Resultado */
+.res__ok{display:flex;gap:14px;align-items:center;margin-bottom:18px;}
+.res__ok .badge{width:52px;height:52px;border-radius:16px;background:rgba(34,197,94,.14);color:#86EFAC;display:grid;place-items:center;flex:none;}
+.res__ok h3{margin:0;}
+.res__ok p{margin:2px 0 0;color:var(--muted);font-size:14px;}
+.folio{font-family:var(--f-display);color:var(--gold);}
+.est{border:1px solid rgba(212,164,55,.35);background:rgba(212,164,55,.06);border-radius:18px;padding:18px;margin:16px 0;}
+.est__r{font-family:var(--f-display);font-size:clamp(22px,3vw,30px);font-weight:700;}
+.est small{color:var(--muted);}
+.est table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:12px;}
+.est td{padding:7px 0;border-top:1px solid var(--line);}
+.est td:last-child{text-align:right;white-space:nowrap;padding-left:10px;}
+.behind{margin-top:18px;border:1px dashed rgba(66,199,232,.45);border-radius:18px;padding:18px;background:rgba(8,59,76,.25);}
+.behind h4{font-size:14px;color:var(--fx-cyan);margin-bottom:10px;letter-spacing:.04em;}
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:10px;}
+.tl li{display:flex;gap:10px;font-size:14px;color:var(--silver);opacity:.25;transition:opacity .4s;}
+.tl li.on{opacity:1;}
+.tl .dot{width:22px;height:22px;border-radius:50%;background:rgba(66,199,232,.16);color:var(--fx-cyan);display:grid;place-items:center;flex:none;font-size:12px;font-weight:700;}
+.tl b{color:var(--ink);}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;}
+.pill--grande{background:rgba(239,68,68,.16);color:#FCA5A5;}
+.pill--estandar{background:rgba(34,197,94,.14);color:#86EFAC;}
+.pill--instalacion{background:rgba(59,130,246,.16);color:#93C5FD;}
+.pill--ingenieria{background:rgba(212,164,55,.16);color:var(--gold-2);}
+
+/* FAQ */
+.faq details{border-bottom:1px solid var(--line);padding:18px 0;}
+.faq summary{cursor:pointer;font-family:var(--f-display);font-weight:600;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:12px;}
+.faq summary::after{content:"+";color:var(--gold);font-size:22px;line-height:1;}
+.faq details[open] summary::after{content:"–";}
+.faq p{color:var(--muted);margin:10px 0 0;max-width:70ch;}
+
+/* Footer */
+.foot{border-top:1px solid var(--line);padding-block:48px 24px;color:var(--muted);font-size:14px;}
+.foot__g{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:28px;}
+.foot h4{color:var(--ink);font-size:15px;margin-bottom:12px;}
+.foot a{display:block;padding:4px 0;}
+.foot a:hover{color:var(--gold);}
+.foot__legal{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;border-top:1px solid var(--line);margin-top:32px;padding-top:18px;font-size:12.5px;color:var(--dim);}
+@media(max-width:800px){ .foot__g{grid-template-columns:1fr;} }
+
+/* WhatsApp flotante */
+.fab{position:fixed;right:18px;bottom:18px;z-index:50;width:58px;height:58px;border-radius:50%;background:var(--wa);color:#fff;display:grid;place-items:center;box-shadow:0 12px 30px rgba(0,0,0,.45);}
+.fab .ico{width:28px;height:28px;}
+
+/* Capa FishFlow */
+.fx{background:var(--fx-navy);color:#fff;font-family:"Inter",system-ui,sans-serif;position:relative;overflow:hidden;}
+.fx::before{content:"";position:absolute;right:-180px;top:-180px;width:520px;height:520px;border-radius:50%;background:radial-gradient(closest-side,rgba(66,199,232,.22),transparent);}
+.fx h2,.fx h3{font-family:"Poppins",system-ui,sans-serif;font-weight:800;letter-spacing:-.01em;}
+.fx__top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;margin-bottom:34px;position:relative;}
+.fx__logo{height:34px;width:auto;}
+.fx__logofall{font-family:"Poppins",sans-serif;font-weight:800;font-size:24px;}
+.fx__logofall .c{color:var(--fx-cyan);} .fx__logofall .o{color:var(--fx-orange);}
+.fx__pill{font-size:12px;letter-spacing:.14em;text-transform:uppercase;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 12px;color:#CFE9F2;}
+.fx h2{font-size:clamp(28px,3.8vw,46px);line-height:1.08;margin:0 0 14px;max-width:22ch;position:relative;}
+.fx h2 .o{color:var(--fx-orange);}
+.fx__lede{color:#CFE1E8;max-width:64ch;margin:0 0 40px;position:relative;}
+.fxcard{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:24px;position:relative;}
+.fxcard__i{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(66,199,232,.16);color:var(--fx-cyan);margin-bottom:14px;}
+.fxcard:nth-child(even) .fxcard__i{background:rgba(255,138,42,.16);color:var(--fx-orange);}
+.fxcard h3{font-size:18px;margin:0 0 8px;}
+.fxcard p{margin:0;color:#CFE1E8;font-size:14.5px;}
+.fx__phase{margin-top:40px;position:relative;}
+.fx__phase h3{font-size:20px;margin-bottom:14px;}
+.phase{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px;}
+.phase b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--fx-orange);font-size:13px;margin-bottom:10px;}
+.phase h4{font-family:"Poppins",sans-serif;font-size:16px;margin-bottom:6px;}
+.phase p{margin:0;color:#CFE1E8;font-size:14px;}
+.fx__cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;margin-top:44px;padding:26px 28px;border-radius:24px;background:linear-gradient(90deg,rgba(66,199,232,.16),rgba(255,138,42,.16));border:1px solid rgba(255,255,255,.14);position:relative;}
+.fx__slogan{font-family:"Poppins",sans-serif;font-weight:800;font-size:clamp(22px,2.6vw,32px);}
+.fx__slogan .c{color:var(--fx-cyan);} .fx__slogan .o{color:var(--fx-orange);}
+.fx__cta p{margin:6px 0 0;color:#CFE1E8;font-size:14px;}
+.fx__btns{display:flex;flex-wrap:wrap;gap:10px;}
+.fxbtn{font-family:"Inter",sans-serif;font-weight:700;font-size:15px;padding:14px 22px;border-radius:999px;display:inline-flex;align-items:center;gap:9px;}
+.fxbtn--o{background:var(--fx-orange);color:#fff;}
+.fxbtn--l{border:1px solid rgba(255,255,255,.3);color:#fff;}
+.fx__fine{font-size:12px;color:#9DB9C4;margin:22px 0 0;position:relative;}
+.fx__sign{font-size:13px;color:#CFE1E8;margin-top:6px;}
+.ff-credit-wrap{display:block;width:100%;text-align:center;font-size:12px;line-height:1.4;padding:12px 16px 10px;margin:0;}
+.ff-credit{display:inline-flex;align-items:center;gap:6px;color:inherit;opacity:.6;}
+.ff-credit:hover{opacity:1;}
+.ff-credit__logo{width:22px;height:12px;flex:none;}
+@media (prefers-reduced-motion:reduce){ .live::before,.pane.on{animation:none;} }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M3.5 20.5 5 16a8.5 8.5 0 1 1 3.2 3.1z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.3-1.8-1-1 .8a4 4 0 0 1-2.4-2.4l.8-1-1-1.8z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8 6.2 21l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 5h14l2 8v6H3v-6z"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H17a3.5 3.5 0 0 0 0-7H7a3.5 3.5 0 0 1 0-7h8.5"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 20V9"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+</svg>
+
+<!-- Capa FishFlow · barra superior -->
+<div class="fxbar"><div class="ff-container fxbar__in">
+  <img class="fxbar__logo" src="/logo-horizontal.svg" alt="FishFlow" width="86" height="18" onerror="this.style.display='none'">
+  <span><b>Demo preparado por FishFlow para DG AudioSound</b> · Tu sitio con cotizador inteligente y atención automática.</span>
+  <a href="panel.html">Ver el panel de Daniel →</a>
+</div></div>
+
+<header class="nav">
+  <div class="ff-container nav__in">
+    <a class="brand" href="#inicio" aria-label="DG AudioSound, inicio"><img src="img/logo.webp" alt="DG AudioSound" width="56" height="56"></a>
+    <nav class="nav__links" aria-label="Principal">
+      <a href="#soluciones">Soluciones</a><a href="#proceso">Cómo trabajamos</a><a href="#proyectos">Proyectos</a><a href="#marcas">Marcas</a><a href="#faq">Preguntas</a>
+    </nav>
+    <div class="nav__right">
+      <a class="btn btn--line" href="https://wa.me/525537270177?text=Hola%20DG%20AudioSound" target="_blank" rel="noopener"><svg class="ico"><use href="#i-wa"/></svg> WhatsApp</a>
+      <a class="btn btn--gold" href="#cotizar">Cotizar mi proyecto</a>
+      <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false" aria-controls="mmenu"><svg class="ico"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+  <div class="mmenu" id="mmenu">
+    <div class="ff-container">
+      <a href="#soluciones">Soluciones</a><a href="#proceso">Cómo trabajamos</a><a href="#proyectos">Proyectos</a><a href="#marcas">Marcas</a><a href="#faq">Preguntas</a>
+      <a class="btn btn--gold" href="#cotizar">Cotizar mi proyecto</a>
+    </div>
+  </div>
+</header>
+
+<main id="inicio">
+<!-- HERO -->
+<section class="hero">
+  <div class="ff-container hero__in">
+    <div>
+      <span class="eyebrow">Integración audiovisual profesional · CDMX</span>
+      <h1 class="ff-h1">Audio, video e iluminación que <span class="gold">se sienten</span>.</h1>
+      <p class="hero__lede ff-lede">Diseñamos, instalamos y configuramos sistemas para hogares, negocios, empresas y producción. Cuéntanos tu proyecto en 2 minutos y recibe una respuesta hoy mismo, con un estimado preliminar.</p>
+      <div class="hero__cta">
+        <a class="btn btn--gold" href="#cotizar"><svg class="ico"><use href="#i-spark"/></svg> Cotizar en 2 minutos</a>
+        <a class="btn btn--line" href="#soluciones">Ver soluciones</a>
+      </div>
+      <div class="trust">
+        <span><svg class="ico"><use href="#i-clock"/></svg>Respuesta en menos de 15 min en horario hábil <i class="new">Nuevo</i></span>
+        <span><svg class="ico"><use href="#i-shield"/></svg>Equipos originales con garantía</span>
+        <span><svg class="ico"><use href="#i-pin"/></svg>CDMX, Edomex y todo México</span>
+      </div>
+    </div>
+    <div class="hcard ff-hide-mobile" aria-hidden="true">
+      <div class="hcard__t"><span>Tu proyecto, paso a paso</span><span class="live">En línea</span></div>
+      <div class="hrow"><div class="hrow__i"><svg class="ico"><use href="#i-inbox"/></svg></div><div><b>Nos cuentas qué necesitas</b><small>Espacio, uso, tamaño y fotos si las tienes.</small></div></div>
+      <div class="hrow"><div class="hrow__i"><svg class="ico"><use href="#i-bolt"/></svg></div><div><b>Recibes respuesta al instante</b><small>Con folio y un estimado preliminar por WhatsApp.</small></div></div>
+      <div class="hrow"><div class="hrow__i"><svg class="ico"><use href="#i-doc"/></svg></div><div><b>Cotización formal</b><small>Revisada por un especialista antes de enviarse.</small></div></div>
+      <div class="hrow"><div class="hrow__i"><svg class="ico"><use href="#i-tool"/></svg></div><div><b>Instalación y entrega</b><small>Sistema probado, configurado y explicado.</small></div></div>
+      <a class="btn btn--gold" href="#cotizar" tabindex="-1">Empezar ahora</a>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUCIONES -->
+<section class="section" id="soluciones">
+  <div class="ff-container">
+    <div class="section__head">
+      <span class="eyebrow">24 aplicaciones · 4 especialidades</span>
+      <h2 class="ff-h2">Soluciones diseñadas para cada espacio</h2>
+      <p>Elige el tipo de proyecto que más se parece al tuyo. Te llevamos directo al cotizador con todo preseleccionado.</p>
+    </div>
+    <div class="ff-grid areas">
+      <article class="area"><img src="img/residencial-premium.webp" alt="Sala de cine en casa" loading="lazy" width="634" height="422"><div class="area__b"><span class="area__n">01</span><h3>Residencial Premium</h3><p>Cine, música y entretenimiento en casa, terraza o family room, con control sencillo desde tu celular.</p><div class="chips"><span class="chip">Cine en casa</span><span class="chip">Audio distribuido</span><span class="chip">Hi-Fi</span><span class="chip">Terrazas</span></div><button class="btn btn--line" data-area="residencial">Cotizar residencial →</button></div></article>
+      <article class="area"><img src="img/negocios-experiencias-comerciales.webp" alt="Restaurante con audio ambiental" loading="lazy" width="634" height="422"><div class="area__b"><span class="area__n">02</span><h3>Negocios y Experiencias</h3><p>Audio ambiental por zonas, pantallas y ambientación para restaurantes, bares, gimnasios, clínicas y tiendas.</p><div class="chips"><span class="chip">Restaurantes</span><span class="chip">Gimnasios</span><span class="chip">Clínicas</span><span class="chip">Retail</span></div><button class="btn btn--line" data-area="negocios">Cotizar negocio →</button></div></article>
+      <article class="area"><img src="img/corporativo-institucional.webp" alt="Sala de juntas corporativa" loading="lazy" width="634" height="422"><div class="area__b"><span class="area__n">03</span><h3>Corporativo e Institucional</h3><p>Salas de juntas, auditorios y espacios institucionales con audio claro, imagen profesional y videoconferencia.</p><div class="chips"><span class="chip">Salas de juntas</span><span class="chip">Auditorios</span><span class="chip">Hoteles</span><span class="chip">Educación</span></div><button class="btn btn--line" data-area="corporativo">Cotizar corporativo →</button></div></article>
+      <article class="area"><img src="img/eventos-creadores-produccion.webp" alt="Estudio de producción" loading="lazy" width="634" height="422"><div class="area__b"><span class="area__n">04</span><h3>Eventos y Producción</h3><p>Sonido para DJ y músicos, podcast, streaming, cine independiente y centros de culto.</p><div class="chips"><span class="chip">Sonido y DJ</span><span class="chip">Podcast</span><span class="chip">Streaming</span><span class="chip">Culto</span></div><button class="btn btn--line" data-area="eventos">Cotizar producción →</button></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESO -->
+<section class="section" id="proceso" style="background:var(--bg-2);border-block:1px solid var(--line)">
+  <div class="ff-container">
+    <div class="section__head">
+      <span class="eyebrow">Cómo trabajamos</span>
+      <h2 class="ff-h2">No necesitas saber qué equipo comprar</h2>
+      <p>Antes de recomendar algo revisamos tu espacio, el uso, el ambiente que quieres crear y tu presupuesto.</p>
+    </div>
+    <div class="ff-grid steps">
+      <div class="step"><h3>Nos cuentas tu idea</h3><p>Por el cotizador o WhatsApp, con fotos, medidas o solo una idea inicial.</p></div>
+      <div class="step"><h3>Asesoría y visita</h3><p>Revisamos el espacio y el uso real para definir la solución correcta.</p></div>
+      <div class="step"><h3>Diseño y cotización</h3><p>Audio, video, control y conectividad como un solo sistema, con folio y alcance claro.</p></div>
+      <div class="step"><h3>Instalación</h3><p>Montaje ordenado, cableado limpio, configuración y pruebas.</p></div>
+      <div class="step"><h3>Entrega y soporte</h3><p>Te enseñamos a usarlo y damos seguimiento cuando lo necesitas.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- POR QUÉ -->
+<section class="section">
+  <div class="ff-container why">
+    <div>
+      <span class="eyebrow">Por qué DG AudioSound</span>
+      <h2 class="ff-h2" style="margin:12px 0">Tecnología profesional con asesoría real desde el primer contacto</h2>
+      <p style="color:var(--muted)">Una solución audiovisual no termina cuando compras el equipo. Revisamos compatibilidad, instalación, configuración y respaldo para que todo funcione como un solo sistema desde el primer día.</p>
+      <div class="stat">
+        <div><b class="gold">24</b><span>aplicaciones en 4 especialidades</span></div>
+        <div><b class="gold">15+</b><span>marcas profesionales</span></div>
+        <div><b class="gold">&lt;15 min</b><span>para tu primera respuesta</span></div>
+      </div>
+    </div>
+    <div class="why__list">
+      <div class="why__item"><svg class="ico"><use href="#i-shield"/></svg><div><b>Productos originales y garantía de fabricante</b><span>Te orientamos sobre las condiciones de cada marca y canal.</span></div></div>
+      <div class="why__item"><svg class="ico"><use href="#i-route"/></svg><div><b>Diseño compatible</b><span>Audio, video y control trabajando como un solo ecosistema.</span></div></div>
+      <div class="why__item"><svg class="ico"><use href="#i-tool"/></svg><div><b>Instalación profesional</b><span>Montaje, conexión y cableado definidos según el alcance.</span></div></div>
+      <div class="why__item"><svg class="ico"><use href="#i-spark"/></svg><div><b>Configuración técnica</b><span>Ajustamos niveles, fuentes e imagen para entregarlo listo.</span></div></div>
+      <div class="why__item"><svg class="ico"><use href="#i-check"/></svg><div><b>Soporte posterior</b><span>Seguimiento y dudas de operación según el alcance contratado.</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROYECTOS TIPO -->
+<section class="section" id="proyectos" style="background:var(--bg-2);border-block:1px solid var(--line)">
+  <div class="ff-container">
+    <div class="section__head">
+      <span class="eyebrow">Proyectos tipo <i class="new">Nuevo</i></span>
+      <h2 class="ff-h2">Así se ve un proyecto con nosotros</h2>
+      <p>Alcances típicos para que te ubiques. Aquí irán fotos y resultados de proyectos reales de DG AudioSound.</p>
+    </div>
+    <div class="ff-grid ff-grid--lg">
+      <article class="proj"><span class="proj__tag">Negocios · Clínica</span><h3>Audio ambiental discreto para consultorios</h3><ul><li>Bocinas de plafón por consultorio y recepción</li><li>Volumen independiente por zona</li><li>Música desde app, sin cables a la vista</li></ul><div class="proj__meta"><span>⏱ 1 día de instalación</span><span>📍 CDMX</span></div></article>
+      <article class="proj"><span class="proj__tag">Corporativo · Sala de juntas</span><h3>Sala de consejo lista para videoconferencia</h3><ul><li>Pantalla profesional y barra con cámara</li><li>Micrófonos de mesa y control con un botón</li><li>Conexión HDMI / USB-C para invitados</li></ul><div class="proj__meta"><span>⏱ 2 días</span><span>📍 CDMX</span></div></article>
+      <article class="proj"><span class="proj__tag">Residencial · Terraza</span><h3>Terraza con sonido para exteriores</h3><ul><li>Bocinas resistentes a intemperie</li><li>Sonido parejo en toda el área</li><li>Integrado al audio del resto de la casa</li></ul><div class="proj__meta"><span>⏱ 1 día</span><span>📍 Edomex</span></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- MARCAS -->
+<section class="section" id="marcas" style="padding-block:56px">
+  <div class="ff-container">
+    <p class="eyebrow" style="text-align:center;margin:0 0 22px">Marcas con las que trabajamos</p>
+    <div class="brands"><span>SONOS</span><span>KEF</span><span>NAD</span><span>Shure</span><span>QSC</span><span>Barco</span><span>Biamp</span><span>Allen &amp; Heath</span></div>
+  </div>
+</section>
+
+<!-- COTIZADOR -->
+<section class="section" id="cotizar" style="background:var(--bg-2);border-block:1px solid var(--line)">
+  <div class="ff-container quote">
+    <aside class="quote__aside">
+      <span class="eyebrow">Cotizador inteligente <i class="new">Nuevo</i></span>
+      <h2 class="ff-h2" style="margin:12px 0">Cuéntanos tu proyecto. Te respondemos en minutos.</h2>
+      <p style="color:var(--muted);margin:0">Cuatro pasos rápidos. Tu solicitud queda registrada con folio aunque no termines de mandar el WhatsApp, y un especialista revisa cada cotización antes de enviarla.</p>
+      <ul>
+        <li><svg class="ico"><use href="#i-check"/></svg>Folio y confirmación inmediata</li>
+        <li><svg class="ico"><use href="#i-check"/></svg>Estimado preliminar para proyectos típicos</li>
+        <li><svg class="ico"><use href="#i-check"/></svg>Proyectos grandes: te contacta Daniel directamente</li>
+        <li><svg class="ico"><use href="#i-check"/></svg>Sin compromiso</li>
+      </ul>
+    </aside>
+
+    <div class="wiz" id="wiz">
+      <div class="prog" id="prog"><i class="on"></i><i></i><i></i><i></i></div>
+
+      <div class="pane on" data-step="1">
+        <span class="wiz__k">Paso 1 de 4</span>
+        <h3>¿Para qué tipo de espacio es?</h3>
+        <div class="opts" data-group="area">
+          <button class="opt" data-v="residencial"><b>Residencial</b><small>Casa, depa, terraza</small></button>
+          <button class="opt" data-v="negocios"><b>Negocio</b><small>Restaurante, gym, clínica…</small></button>
+          <button class="opt" data-v="corporativo"><b>Corporativo</b><small>Oficina, sala, auditorio</small></button>
+          <button class="opt" data-v="eventos"><b>Producción</b><small>DJ, podcast, streaming</small></button>
+        </div>
+        <label class="lbl">¿Qué aplicación?</label>
+        <div class="opts" data-group="aplicacion" id="apps"><small style="color:var(--dim)">Elige primero el tipo de espacio.</small></div>
+      </div>
+
+      <div class="pane" data-step="2">
+        <span class="wiz__k">Paso 2 de 4</span>
+        <h3>¿Qué tan grande es y qué necesitas?</h3>
+        <div class="opts" data-group="tamano">
+          <button class="opt" data-v="chico"><b>Chico</b><small>1 espacio o zona</small></button>
+          <button class="opt" data-v="mediano"><b>Mediano</b><small>2 a 4 zonas</small></button>
+          <button class="opt" data-v="grande"><b>Grande</b><small>5+ zonas o varias sucursales</small></button>
+          <button class="opt" data-v="nose"><b>No sé</b><small>Que me orienten</small></button>
+        </div>
+        <label class="lbl">¿Qué necesitas?</label>
+        <div class="opts" data-group="necesidad">
+          <button class="opt" data-v="completo"><b>Equipo + instalación</b><small>Proyecto completo</small></button>
+          <button class="opt" data-v="equipo"><b>Solo equipo</b><small>Yo lo instalo</small></button>
+          <button class="opt" data-v="instalacion"><b>Solo instalación</b><small>Ya tengo el equipo</small></button>
+        </div>
+      </div>
+
+      <div class="pane" data-step="3">
+        <span class="wiz__k">Paso 3 de 4</span>
+        <h3>Presupuesto y tiempos</h3>
+        <div class="opts" data-group="presupuesto">
+          <button class="opt" data-v="-30"><b>Menos de $30 mil</b></button>
+          <button class="opt" data-v="30-80"><b>$30 a $80 mil</b></button>
+          <button class="opt" data-v="80-150"><b>$80 a $150 mil</b></button>
+          <button class="opt" data-v="150+"><b>Más de $150 mil</b></button>
+          <button class="opt" data-v="nose"><b>Aún no sé</b></button>
+        </div>
+        <label class="lbl">¿Para cuándo lo necesitas?</label>
+        <div class="opts" data-group="cuando">
+          <button class="opt" data-v="urgente"><b>Esta semana</b></button>
+          <button class="opt" data-v="mes"><b>Este mes</b></button>
+          <button class="opt" data-v="planeando"><b>Lo estoy planeando</b></button>
+        </div>
+      </div>
+
+      <div class="pane" data-step="4">
+        <span class="wiz__k">Paso 4 de 4</span>
+        <h3>¿A dónde te respondemos?</h3>
+        <div class="row2">
+          <div><label class="lbl" for="f-nombre">Nombre *</label><input class="field" id="f-nombre" autocomplete="name" placeholder="Tu nombre"></div>
+          <div><label class="lbl" for="f-empresa">Empresa (opcional)</label><input class="field" id="f-empresa" autocomplete="organization" placeholder="Nombre del negocio"></div>
+          <div><label class="lbl" for="f-wa">WhatsApp *</label><input class="field" id="f-wa" type="tel" autocomplete="tel" placeholder="55 1234 5678"></div>
+          <div><label class="lbl" for="f-ciudad">Ciudad *</label><input class="field" id="f-ciudad" placeholder="CDMX"></div>
+        </div>
+        <label class="lbl" for="f-det">Cuéntanos más (opcional)</label>
+        <textarea class="field" id="f-det" placeholder="Ej. Somos una cadena de 4 sucursales y queremos música ambiental igual en todas…"></textarea>
+        <label class="lbl">Fotos o planos (opcional)</label>
+        <div class="drop" role="button" tabindex="0"><svg class="ico" style="margin:0 auto 6px;color:var(--gold)"><use href="#i-cam"/></svg>Toca para adjuntar fotos del espacio</div>
+        <p class="fine">Al enviar aceptas el aviso de privacidad. Demo: los datos se quedan solo en este navegador.</p>
+      </div>
+
+      <div class="pane" data-step="5" id="result"></div>
+
+      <div class="err" id="err" role="alert"></div>
+      <div class="wiz__nav" id="wizNav">
+        <button class="btn btn--line" id="back" style="visibility:hidden">← Atrás</button>
+        <button class="btn btn--gold" id="next">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section" id="faq">
+  <div class="ff-container" style="max-width:880px">
+    <div class="section__head"><span class="eyebrow">Preguntas frecuentes</span><h2 class="ff-h2">Antes de empezar</h2></div>
+    <div class="faq">
+      <details><summary>¿El estimado del cotizador es el precio final?</summary><p>No. Es un rango de referencia para que sepas por dónde va tu proyecto. La cotización formal la revisa un especialista y puede ajustarse después de ver el espacio.</p></details>
+      <details><summary>¿Hacen visitas?</summary><p>Sí, en CDMX y Estado de México. Para otras ciudades podemos empezar con fotos, medidas y videollamada.</p></details>
+      <details><summary>¿Puedo comprar solo el equipo?</summary><p>Sí. También instalamos equipo que ya tengas, revisando antes que sea compatible.</p></details>
+      <details><summary>¿Cuánto tarda una instalación?</summary><p>Un proyecto residencial o un consultorio suele quedar en 1 día. Salas corporativas y negocios con varias zonas toman de 2 a 4 días.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="ff-container">
+    <div class="foot__g">
+      <div><img src="img/logo.webp" alt="DG AudioSound" width="72" height="72" style="margin-bottom:12px"><p style="margin:0;max-width:40ch">Integración de audio, video e iluminación para hogares, negocios, empresas y producción en CDMX, Estado de México y todo el país.</p></div>
+      <div><h4>Contacto</h4><a href="https://wa.me/525537270177" target="_blank" rel="noopener">WhatsApp 55 3727 0177</a><a href="mailto:contacto@dgaudiosound.com">contacto@dgaudiosound.com</a><span style="display:block;padding:4px 0">Lun a sáb · 9:00 a 19:00</span><span style="display:block;padding:4px 0">Ciudad de México</span></div>
+      <div><h4>Explora</h4><a href="#soluciones">Soluciones</a><a href="#proceso">Cómo trabajamos</a><a href="#cotizar">Cotizar</a><a href="#faq">Preguntas</a></div>
+    </div>
+    <div class="foot__legal"><span>© 2026 DG AudioSound</span><span>Aviso de privacidad · Términos y condiciones</span></div>
+  </div>
+</footer>
+
+<!-- CAPA FISHFLOW -->
+<section class="section fx" id="fishflow">
+  <div class="ff-container">
+    <div class="fx__top">
+      <img class="fx__logo" src="/logo-horizontal.svg" alt="FishFlow" width="162" height="34" onerror="this.outerHTML='<span class=&quot;fx__logofall&quot;><span class=&quot;c&quot;>Fish</span><span class=&quot;o&quot;>Flow</span></span>'">
+      <span class="fx__pill">Propuesta para DG AudioSound</span>
+    </div>
+    <h2>Ningún proyecto se vuelve a quedar <span class="o">una semana sin respuesta.</span></h2>
+    <p class="fx__lede">Daniel, esto es tu sitio con todo lo que platicamos funcionando. Prueba el cotizador de arriba y luego abre tu panel: vas a ver cómo te llega la solicitud ya clasificada, con su borrador de cotización.</p>
+    <div class="ff-grid ff-grid--md">
+      <div class="fxcard"><div class="fxcard__i"><svg class="ico"><use href="#i-inbox"/></svg></div><h3>No se pierde ningún lead</h3><p>Formulario, WhatsApp y correo caen en un solo lugar, con folio. Aunque el cliente no termine de mandar el WhatsApp, ya lo tienes.</p></div>
+      <div class="fxcard"><div class="fxcard__i"><svg class="ico"><use href="#i-route"/></svg></div><h3>Clasificación automática</h3><p>Los grandes te avisan al instante a ti. Los residenciales y clínicas reciben respuesta sola. Las instalaciones van directo a Isaac.</p></div>
+      <div class="fxcard"><div class="fxcard__i"><svg class="ico"><use href="#i-doc"/></svg></div><h3>Cotizador con tus reglas</h3><p>Lo que hoy le explicas a ChatGPT cada vez queda fijo: tu catálogo, tus márgenes, tu folio consecutivo. Tú solo apruebas.</p></div>
+      <div class="fxcard"><div class="fxcard__i"><svg class="ico"><use href="#i-tool"/></svg></div><h3>Proveedores y técnico</h3><p>Lo que necesita ingeniería se le pide a Dextra o San Gabriel con los datos completos; Isaac recibe sus trabajos y agenda solo.</p></div>
+      <div class="fxcard"><div class="fxcard__i"><svg class="ico"><use href="#i-panel"/></svg></div><h3>Tu panel, con tu marca</h3><p>Todas tus oportunidades, su estado y su valor en una sola pantalla. <a href="panel.html" style="color:var(--fx-cyan);font-weight:600">Ver el panel →</a></p></div>
+      <div class="fxcard"><div class="fxcard__i"><svg class="ico"><use href="#i-wa"/></svg></div><h3>WhatsApp oficial</h3><p>Confirmaciones y avisos por WhatsApp Business API, sin que el bot mande precios por error.</p></div>
+    </div>
+    <div class="fx__phase">
+      <h3>Cómo lo arrancamos</h3>
+      <div class="ff-grid ff-grid--md">
+        <div class="phase"><b>1</b><h4>Que no se pierda ningún lead</h4><p>Sitio mejorado + cotizador + panel + aviso inmediato de proyectos grandes.</p></div>
+        <div class="phase"><b>2</b><h4>Cotizador IA</h4><p>Tu catálogo, márgenes y reglas para que las cotizaciones salgan listas para aprobar.</p></div>
+        <div class="phase"><b>3</b><h4>Asignación y WhatsApp</h4><p>Isaac y proveedores reciben su parte en automático; respuesta por WhatsApp oficial.</p></div>
+      </div>
+    </div>
+    <div class="fx__cta">
+      <div>
+        <div class="fx__slogan"><span class="c">Siempre</span> <span class="o">Adelante</span></div>
+        <p>Cotización a la medida después del diagnóstico.</p>
+        <div class="fx__sign">Rafa Fish · FishFlow · raf@fishflow.mx</div>
+      </div>
+      <div class="fx__btns">
+        <a class="fxbtn fxbtn--o" href="https://wa.me/525610597851?text=Hola%20Rafa%2C%20vi%20el%20demo%20de%20DG%20AudioSound" target="_blank" rel="noopener"><svg class="ico"><use href="#i-wa"/></svg> Hablemos</a>
+        <a class="fxbtn fxbtn--l" href="panel.html">Ver mi panel</a>
+      </div>
+    </div>
+    <p class="fx__fine">Demo ilustrativo. Logo, imágenes y textos base tomados de dgaudiosound.com. Clientes, proyectos, catálogo y precios del cotizador son de ejemplo; los reales los define DG AudioSound.</p>
+  </div>
+  <p class="ff-credit-wrap"><a class="ff-credit" href="https://fishflow.mx/?utm_source=demo-dgaudiosound&amp;utm_medium=credito-footer" target="_blank" rel="noopener">Hecho con <svg class="ff-credit__logo" viewBox="170 70 860 460" aria-hidden="true"><path d="M600 300C760 100 1000 90 1000 300C1000 510 760 500 600 300C440 100 200 90 200 300C200 510 440 500 600 300Z" fill="none" stroke="currentColor" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/></svg><b>FishFlow</b></a></p>
+</section>
+
+<a class="fab" href="https://wa.me/525537270177?text=Hola%20DG%20AudioSound%2C%20quiero%20cotizar%20un%20proyecto" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg class="ico"><use href="#i-wa"/></svg></a>
+
+<script src="shared.js"></script>
+<script>
+(function(){
+  /* Menú móvil */
+  var burger=document.getElementById('burger'), mm=document.getElementById('mmenu');
+  burger.addEventListener('click',function(){var o=mm.classList.toggle('open');burger.setAttribute('aria-expanded',o);burger.setAttribute('aria-label',o?'Cerrar menú':'Abrir menú');});
+  mm.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){mm.classList.remove('open');burger.setAttribute('aria-expanded','false');});});
+
+  /* Cotizador */
+  var st={}, step=1, panes=document.querySelectorAll('.pane'), prog=document.querySelectorAll('#prog i');
+  var back=document.getElementById('back'), next=document.getElementById('next'), err=document.getElementById('err');
+
+  function renderApps(){
+    var box=document.getElementById('apps'); var a=DG.AREAS[st.area]; if(!a)return;
+    box.innerHTML=a.apps.map(function(x){return '<button class="opt" data-v="'+x+'"><b>'+x+'</b></button>';}).join('');
+    delete st.aplicacion;
+  }
+  document.getElementById('wiz').addEventListener('click',function(e){
+    var b=e.target.closest('.opt'); if(!b)return;
+    var g=b.parentElement.getAttribute('data-group');
+    b.parentElement.querySelectorAll('.opt').forEach(function(o){o.setAttribute('aria-pressed','false');});
+    b.setAttribute('aria-pressed','true'); st[g]=b.getAttribute('data-v'); err.textContent='';
+    if(g==='area')renderApps();
+  });
+  function show(n){
+    step=n; panes.forEach(function(p){p.classList.toggle('on',+p.getAttribute('data-step')===n);});
+    prog.forEach(function(p,i){p.classList.toggle('on',i<Math.min(n,4));});
+    back.style.visibility=(n>1&&n<5)?'visible':'hidden';
+    next.textContent=n===4?'Enviar solicitud':'Siguiente →';
+    document.getElementById('wizNav').style.display=n===5?'none':'flex';
+  }
+  function valid(){
+    var req={1:['area','aplicacion'],2:['tamano','necesidad'],3:['presupuesto','cuando']}[step]||[];
+    for(var i=0;i<req.length;i++) if(!st[req[i]]){err.textContent='Elige una opción para continuar.';return false;}
+    if(step===4){
+      st.nombre=document.getElementById('f-nombre').value.trim(); st.empresa=document.getElementById('f-empresa').value.trim();
+      st.whatsapp=document.getElementById('f-wa').value.trim(); st.ciudad=document.getElementById('f-ciudad').value.trim(); st.detalles=document.getElementById('f-det').value.trim();
+      if(!st.nombre||!st.whatsapp||!st.ciudad){err.textContent='Nombre, WhatsApp y ciudad son necesarios para responderte.';return false;}
+    }
+    return true;
+  }
+  next.addEventListener('click',function(){ if(!valid())return; if(step<4){show(step+1);return;} submit(); });
+  back.addEventListener('click',function(){err.textContent='';show(step-1);});
+
+  document.querySelectorAll('[data-area]').forEach(function(b){b.addEventListener('click',function(){
+    var v=b.getAttribute('data-area'); show(1);
+    var o=document.querySelector('[data-group="area"] [data-v="'+v+'"]'); o.click();
+    document.getElementById('cotizar').scrollIntoView({behavior:'smooth'});
+  });});
+
+  function submit(){
+    var lead={id:Date.now(),folio:DG.folio(),fecha:new Date().toISOString(),canal:'Sitio web',area:st.area,aplicacion:st.aplicacion,tamano:st.tamano,necesidad:st.necesidad,presupuesto:st.presupuesto,cuando:st.cuando,nombre:st.nombre,empresa:st.empresa,whatsapp:st.whatsapp,ciudad:st.ciudad,detalles:st.detalles,demo:true};
+    var c=DG.clasificar(lead), q=DG.cotizar(lead);
+    lead.clasif=c.tipo; lead.estado=c.tipo==='estandar'?'Estimado enviado':c.tipo==='instalacion'?'Asignado a Isaac':c.tipo==='grande'?'Nuevo · para Daniel':'Ingeniería solicitada';
+    lead.total=q.total; DG.add(lead);
+    var est='';
+    if(c.tipo==='estandar'||c.tipo==='instalacion'){
+      est='<div class="est"><small>Estimado preliminar (IVA incluido)</small><div class="est__r">'+DG.money(q.min).replace(' MXN','')+' – '+DG.money(q.max)+'</div><table>'+q.partidas.map(function(p){return '<tr><td>'+p.cant+' × '+p.desc+'</td><td>'+DG.money(p.cant*p.unit).replace(' MXN','')+'</td></tr>';}).join('')+'</table><small style="display:block;margin-top:10px">La cotización formal la revisa un especialista antes de enviarse.</small></div>';
+    }else{
+      est='<div class="est"><small>Siguiente paso</small><div class="est__r" style="font-size:20px">'+(c.tipo==='grande'?'Daniel te contactará personalmente hoy':'Estamos preparando el diseño técnico de tu proyecto')+'</div><small>Te escribimos por WhatsApp al '+st.whatsapp+'.</small></div>';
+    }
+    var who=c.tipo==='grande'?'<b>WhatsApp a Daniel</b>: “Proyecto grande nuevo · '+(st.empresa||st.nombre)+'”':c.tipo==='instalacion'?'<b>WhatsApp a Isaac</b> con dirección y contacto para agendar':c.tipo==='ingenieria'?'<b>Correo a Dextra · Steven</b> pidiendo la ingeniería':'<b>Borrador de cotización</b> listo en el panel para que Daniel lo apruebe';
+    document.getElementById('result').innerHTML=
+      '<div class="res__ok"><div class="badge"><svg class="ico" style="width:26px;height:26px"><use href="#i-check"/></svg></div><div><h3>¡Listo, '+st.nombre.split(' ')[0]+'! Folio <span class="folio">'+lead.folio+'</span></h3><p>Te enviamos la confirmación por WhatsApp y correo.</p></div></div>'+est+
+      '<a class="btn btn--wa" style="width:100%" target="_blank" rel="noopener" href="https://wa.me/525537270177?text='+encodeURIComponent('Hola, acabo de enviar mi solicitud con folio '+lead.folio)+'"><svg class="ico"><use href="#i-wa"/></svg> Seguir por WhatsApp</a>'+
+      '<div class="behind"><h4>⚙ LO QUE PASÓ DETRÁS (solo en el demo)</h4><ul class="tl" id="tl">'+
+      '<li><span class="dot">1</span><span><b>Solicitud guardada</b> en el panel con folio '+lead.folio+'</span></li>'+
+      '<li><span class="dot">2</span><span>La IA la clasificó: <span class="pill pill--'+c.tipo+'">'+c.etiqueta+'</span> → '+c.ruta+'<br><small style="color:var(--muted)">'+c.razon+'</small></span></li>'+
+      '<li><span class="dot">3</span><span>'+who+'</span></li>'+
+      '<li><span class="dot">4</span><span><b>Confirmación al cliente</b> por WhatsApp y correo, en segundos</span></li>'+
+      '</ul><a class="btn btn--line" href="panel.html?folio='+lead.folio+'" style="margin-top:16px;width:100%">Ver cómo le llegó a Daniel →</a></div>';
+    show(5);
+    var li=document.querySelectorAll('#tl li'); li.forEach(function(l,i){setTimeout(function(){l.classList.add('on');},450+i*650);});
+    document.getElementById('wiz').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  document.querySelector('.drop').addEventListener('click',function(){this.textContent='📎 2 fotos adjuntas (demo)';});
+})();
+</script>
+</body>
+</html>
