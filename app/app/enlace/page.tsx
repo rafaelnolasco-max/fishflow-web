@@ -103,6 +103,13 @@ function leadEmail(l: Lead): string {
   // los leads sin correo se guardan con un placeholder wa-...@enlace.local
   return /@enlace\.local$/i.test(l.email) ? "" : l.email;
 }
+// Los prospectos de la página /auto traen "Objetivo: auto" y "Auto: <vehículo>".
+// Auto se vende distinto (cotización rápida) y lo atiende otro agente, así que
+// el tablero los separa con un filtro (Rafa, 8-dic-2026).
+function isAutoLead(l: Lead): boolean {
+  return leadField(l.problem, "Objetivo").toLowerCase() === "auto" || !!leadField(l.problem, "Auto");
+}
+type LeadFilter = "todos" | "ahorro" | "auto";
 
 // ─── Export CSV para Meta (Customer List Custom Audience) ─────────────────────
 // Meta pide nombre y apellido por separado (no "nombre completo"). Heurística
@@ -181,6 +188,7 @@ export default function EnlaceDashboardPage() {
   const [mainTab, setMainTab] = useState<"captura" | "prospectos" | "resenas" | "candidatas" | "campanas">("prospectos");
   const [leads, setLeads] = useState<Lead[]>([]);
   const [leadsLoading, setLeadsLoading] = useState(true);
+  const [leadFilter, setLeadFilter] = useState<LeadFilter>("todos");
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -307,6 +315,12 @@ export default function EnlaceDashboardPage() {
 
   // Agentes del directorio `insurance_agents` (con correo para el aviso de asignación)
   const vendorOptions = useMemo(() => agents.map((a) => a.name), [agents]);
+
+  const autoCount = useMemo(() => leads.filter(isAutoLead).length, [leads]);
+  const shownLeads = useMemo(
+    () => (leadFilter === "todos" ? leads : leads.filter((l) => (leadFilter === "auto") === isAutoLead(l))),
+    [leads, leadFilter],
+  );
 
   const totalRegistros = rows.length;
   const totalVendedores = vendorGroups.length;
@@ -753,17 +767,18 @@ export default function EnlaceDashboardPage() {
       {mainTab === "prospectos" && (
       <>
         <StatGrid>
-          <StatCard theme={T} label="Prospectos totales" value={leads.length} sub="desde la página" />
+          <StatCard theme={T} label="Prospectos" value={shownLeads.length}
+            sub={leadFilter === "auto" ? "seguro de auto" : leadFilter === "ahorro" ? "ahorro, vida y otros" : "desde la página"} />
           <StatCard
             theme={T}
             label="Últimos 7 días"
-            value={leads.filter((l) => Date.now() - new Date(l.created_at).getTime() < 7 * 864e5).length}
+            value={shownLeads.filter((l) => Date.now() - new Date(l.created_at).getTime() < 7 * 864e5).length}
             accent={C.greenDark}
           />
           <StatCard
             theme={T}
             label="Sin asignar"
-            value={leads.filter((l) => !l.assigned_to).length}
+            value={shownLeads.filter((l) => !l.assigned_to).length}
             accent={C.red}
           />
         </StatGrid>
@@ -772,6 +787,30 @@ export default function EnlaceDashboardPage() {
           <div style={{ fontSize: 12.5, color: C.muted, marginBottom: 14 }}>
             Cada persona que completa el cuestionario en la página aparece aquí. Contáctala por WhatsApp
             mientras está interesada.
+          </div>
+
+          <div style={{ display: "inline-flex", borderRadius: 9, border: `1px solid ${C.border}`,
+            overflow: "hidden", marginBottom: 14, maxWidth: "100%", flexWrap: "wrap" }}>
+            {([
+              ["todos", `Todos (${leads.length})`],
+              ["ahorro", `Ahorro y vida (${leads.length - autoCount})`],
+              ["auto", `🚗 Auto (${autoCount})`],
+            ] as const).map(([id, label]) => {
+              const active = leadFilter === id;
+              return (
+                <button
+                  key={id}
+                  onClick={() => setLeadFilter(id)}
+                  style={{
+                    background: active ? C.green : C.white, color: active ? "#fff" : C.muted,
+                    border: "none", padding: "9px 16px", fontSize: 13, fontWeight: 700,
+                    cursor: "pointer", whiteSpace: "nowrap", fontFamily: "inherit",
+                  }}
+                >
+                  {label}
+                </button>
+              );
+            })}
           </div>
 
           {leadsLoading ? (
@@ -784,9 +823,13 @@ export default function EnlaceDashboardPage() {
                 Cuando alguien llene el cuestionario en la página, su contacto aparecerá aquí al instante.
               </div>
             </div>
+          ) : shownLeads.length === 0 ? (
+            <div style={{ ...cardStyle, padding: 32, textAlign: "center", fontSize: 13, color: C.muted }}>
+              No hay prospectos en este filtro todavía.
+            </div>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {leads.map((l) => {
+              {shownLeads.map((l) => {
                 const tel = leadWhats(l);
                 const telDigits = tel.replace(/\D/g, "");
                 const mail = leadEmail(l);
