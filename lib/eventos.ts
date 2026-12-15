@@ -70,6 +70,7 @@ export type EvtEvent = {
   mp_env: string
   door_pin_hash: string | null
   panel_pin_hash: string | null
+  guard_pin_hash: string | null
   notify_emails: string[]
   sales_open: boolean
   platform_fee: number
@@ -205,6 +206,18 @@ export function pinOk(ev: EvtEvent, kind: 'door' | 'panel', pin: unknown): boole
   // El panel también acepta el PIN de panel en la puerta (organizadores)
   if (!ok && kind === 'door') return pinOk(ev, 'panel', pin)
   return ok
+}
+
+/** Quién está en la puerta: 'staff' (PIN de puerta o de panel) o 'guard'
+ *  (PIN de acceso de seguridad, p. ej. policías: solo ven el resultado del
+ *  escaneo, sin nombres, pagos ni ventas). null = PIN incorrecto. */
+export function doorRole(ev: EvtEvent, pin: unknown): 'staff' | 'guard' | null {
+  if (pinOk(ev, 'door', pin)) return 'staff'
+  const want = ev.guard_pin_hash
+  if (!want || typeof pin !== 'string' || !pin.trim()) return null
+  const got = createHash('sha256').update(pin.trim().toUpperCase()).digest('hex')
+  const a = Buffer.from(got), b = Buffer.from(want)
+  return a.length === b.length && timingSafeEqual(a, b) ? 'guard' : null
 }
 
 // ── Cupo ─────────────────────────────────────────────────────────────────────

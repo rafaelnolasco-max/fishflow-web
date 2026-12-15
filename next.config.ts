@@ -19,11 +19,18 @@ const nextConfig: NextConfig = {
           has: [{ type: "host", value: "megaclase.fishflow.mx" }],
           destination: "/eventos/megaclase/index.html",
         },
+        // Escáner de acceso para seguridad (solo ingreso): megaclase.fishflow.mx/acceso/
+        {
+          source: "/acceso/",
+          has: [{ type: "host", value: "megaclase.fishflow.mx" }],
+          destination: "/eventos/megaclase/acceso/index.html",
+        },
         // Landing pública (rebrand "Siempre Adelante", 27-oct-2026): HTML estático
         // en public/landing/. La landing anterior sigue en app/page.tsx; para
         // regresar a ella basta con quitar esta regla.
         { source: "/", destination: "/landing/index.html" },
         { source: "/eventos/:slug/", destination: "/eventos/:slug/index.html" },
+        { source: "/eventos/:slug/acceso/", destination: "/eventos/:slug/acceso/index.html" },
       ],
       afterFiles: [],
       fallback: [],
