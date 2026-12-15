@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arellano Larragoiti · Calculadoras de retiro</title>
+<meta name="description" content="Calculadoras interactivas de pensión IMSS, Modalidad 40, ahorro para el retiro y seguro de vida.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* RESPONSIVE BASE (demos/_template/responsive-base.css) */
+/* ============================================================
+   FishFlow · responsive-base.css
+   Base responsiva para TODOS los demos. PC / iPad / móvil.
+   ------------------------------------------------------------
+   Cómo usar:
+   - Opción A (recomendada para single-file): copia este bloque
+     COMPLETO dentro del <style> del demo, al inicio.
+   - Opción B: enlázalo  <link rel="stylesheet"
+     href="../_template/responsive-base.css">  (solo si el demo
+     vive bajo /public/demos/ y no se va a copiar a otro repo).
+
+   Breakpoints fijos del sistema:
+     <= 600px  → móvil
+     601–900px → iPad / tablet
+     > 900px   → escritorio
+   ============================================================ */
+
+/* 1. Reset + box model seguro --------------------------------
+   min-width:0 evita el bug clásico de overflow en grid/flex
+   (un hijo ancho empuja toda la columna fuera de pantalla). */
+*{box-sizing:border-box;}
+*,*::before,*::after{min-width:0;}
+html,body{margin:0;padding:0;overflow-x:hidden;max-width:100%;}
+img,svg,video,canvas,iframe{max-width:100%;}
+img,svg,video{display:block;height:auto;}
+
+/* 2. Contenedor fluido --------------------------------------- */
+.ff-container{width:100%;max-width:var(--ff-max,1280px);margin-inline:auto;
+  padding-inline:var(--ff-pad,clamp(18px,4vw,56px));}
+
+/* 3. Grids que colapsan SOLOS (sin media queries) ------------
+   Usa esto en vez de repeat(4,1fr) fijo. El minmax + auto-fit
+   reacomoda las columnas según el ancho disponible. */
+.ff-grid{display:grid;gap:var(--ff-gap,18px);
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ff-min,240px)),1fr));}
+.ff-grid--sm{--ff-min:170px;}
+.ff-grid--md{--ff-min:240px;}
+.ff-grid--lg{--ff-min:300px;}
+
+/* 4. Tablas: scroll propio, nunca rompen la página ----------- */
+.ff-tablewrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.ff-tablewrap > table{min-width:var(--ff-tablemin,520px);}
+
+/* 5. Shell de dashboard (sidebar + contenido [+ panel]) ------
+   Se apila automáticamente en iPad y móvil. */
+.ff-shell{display:grid;gap:var(--ff-gap,24px);align-items:start;
+  grid-template-columns:var(--ff-side,260px) minmax(0,1fr);}
+.ff-shell--3{grid-template-columns:var(--ff-side,260px) minmax(0,1fr) var(--ff-right,300px);}
+
+/* 6. Tipografía fluida (helpers opcionales) ------------------ */
+.ff-h1{font-size:clamp(32px,5vw,64px);line-height:1.02;letter-spacing:-.02em;}
+.ff-h2{font-size:clamp(26px,3.6vw,46px);line-height:1.06;letter-spacing:-.02em;}
+.ff-lede{font-size:clamp(15px,1.4vw,19px);line-height:1.55;}
+
+/* 7. Utilidades responsivas --------------------------------- */
+.ff-hide-mobile{}      /* se oculta en <=600 (ver media query)  */
+.ff-stack-mobile{}     /* flex que se apila en <=600            */
+
+/* ====================== BREAKPOINTS ======================== */
+
+/* iPad / tablet y abajo */
+@media(max-width:900px){
+  .ff-shell,.ff-shell--3{grid-template-columns:1fr;}
+}
+
+/* Móvil */
+@media(max-width:600px){
+  :root{--ff-pad:18px;}
+  .ff-hide-mobile{display:none !important;}
+  .ff-stack-mobile{flex-direction:column !important;align-items:stretch !important;}
+  .ff-stack-mobile > *{width:100% !important;}
+  .ff-grid{--ff-gap:14px;}
+}
+/* Marca Arellano Larragoiti */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15100c);--ink:light-dark(#33200f,#f6ead4);--mut:light-dark(#76604c,#c4ad8e);--gold:light-dark(#f1d185,#3a2914);--gold2:light-dark(#fbf0d2,#221810);--brown:light-dark(#3b2412,#e8c574);--red:light-dark(#b0232b,#ff7a6e);--line:light-dark(#ead9b4,#3d2c1c);--card:light-dark(#fffdf7,#1d150f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+h1,h2,.big,.num-l{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--gold);padding:22px 0 34px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;justify-content:space-between}
+.brand{display:flex;flex-direction:column;color:var(--brown)}
+.script{font-family:"Great Vibes",cursive;font-size:clamp(40px,7vw,58px);line-height:.95}
+.script small{display:block;font-size:.6em;padding-left:2.2em}
+.who{display:flex;flex-direction:column;font-size:15px;color:var(--brown)}
+.who b{font-size:17px}
+.cta{background:var(--red);color:var(--bg);text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px;min-height:48px;display:inline-flex;align-items:center}
+.hero{margin-top:26px;max-width:760px}
+.hero h1{font-size:clamp(34px,6vw,52px);color:var(--brown)}
+.hero p{margin:10px 0 0;font-size:18px}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="bar">
+      <div class="brand"><span class="script">Arellano Larragoiti<small>Asesores</small></span></div>
+      <div class="who"><b>Ing. Daniel José Arellano</b><span>Asesor patrimonial y de retiro · 55 2128 1378</span></div>
+      <a class="cta" href="https://wa.me/525521281378?text=Hola%20Daniel%2C%20quiero%20agendar%20una%20cita%20para%20revisar%20mi%20pensi%C3%B3n." target="_blank" rel="noopener">Agenda tu cita</a>
+    </div>
+    <div class="hero">
+      <h1>Tu retiro, en números claros</h1>
+      <p>Toca los botones y mira al momento cuánto podría ser tu pensión, tu ahorro y la protección de tu familia.</p>
+    </div>
+  </div>
+</header>
+
+<style>
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+.tabs .wrap{display:flex;gap:6px;overflow-x:auto}
+.tab{flex:none;border:0;background:none;padding:16px 16px 13px;font-weight:600;font-size:17px;cursor:pointer;border-bottom:4px solid transparent;color:var(--mut);min-height:52px}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+.panel{padding:30px 0 50px}
+.panel[hidden]{display:none}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:26px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.f{margin-bottom:22px}
+.f:last-child{margin-bottom:0}
+.lbl{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-weight:600;margin:0 0 8px}
+.lbl output,.lbl .v{font-family:"Barlow Condensed",sans-serif;font-size:26px;color:var(--red)}
+.hint{font-size:14px;color:var(--mut);margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:46px;min-width:52px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:600;cursor:pointer}
+.chips button.on{background:var(--brown);border-color:var(--brown);color:var(--bg)}
+input[type=range]{width:100%;height:44px;accent-color:var(--red)}
+input[type=text],input[type=number]{width:100%;font-size:17px;padding:11px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+.casos{background:var(--gold2);border-radius:14px;padding:14px;margin-bottom:22px}
+.casos .chips button{background:var(--card)}
+.casos .chips button.on{background:var(--brown)}
+.m40{border-top:2px dashed var(--line);margin-top:6px;padding-top:20px}
+.m40 h2{font-size:28px;margin-bottom:4px}
+</style>
+<nav class="tabs" aria-label="Calculadoras">
+  <div class="wrap" role="tablist">
+    <button class="tab" role="tab" data-t="pension" aria-selected="true">Mi pensión IMSS</button>
+    <button class="tab" role="tab" data-t="ahorro" aria-selected="false">Mi ahorro para el retiro</button>
+    <button class="tab" role="tab" data-t="vida" aria-selected="false">Protección para mi familia</button>
+  </div>
+</nav>
+
+<style>
+.res{position:sticky;top:70px}
+@media(max-width:860px){.res{position:static}}
+.k{font-weight:600;color:var(--mut);margin:0 0 4px;font-size:15px}
+.big{font-size:clamp(48px,8vw,72px);color:var(--brown)}
+.big.acc{color:var(--red)}
+.sub{margin:6px 0 0;font-size:16px}
+.up{display:inline-block;background:var(--red);color:var(--bg);font-weight:700;border-radius:8px;padding:2px 10px;margin-top:8px}
+.bars{margin:22px 0 6px;display:grid;gap:12px}
+.br{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:center;font-size:15px}
+.tr{background:var(--gold2);border-radius:8px;height:38px;overflow:hidden}
+.fl{height:100%;background:var(--brown);border-radius:8px;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;color:var(--bg);font-weight:700;white-space:nowrap;transition:width .35s;min-width:fit-content}
+.fl.acc{background:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.st{background:var(--gold2);border-radius:14px;padding:14px}
+.st b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:30px;line-height:1.1}
+.st span{font-size:14px;color:var(--mut)}
+.warn{background:var(--gold2);border-left:5px solid var(--red);padding:12px 14px;border-radius:8px;margin-top:14px;font-size:15px}
+details{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:7px 0;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{min-height:48px;padding:10px 18px;border-radius:999px;border:2px solid var(--brown);background:none;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.solid{background:var(--brown);color:var(--bg)}
+.note{font-size:13px;color:var(--mut);margin:14px 0 0}
+</style>
+<main class="wrap">
+
+<!-- ===== PENSIÓN ===== -->
+<section class="panel" id="pension">
+ <div class="grid">
+  <div class="card">
+   <div class="casos">
+    <p class="lbl">Casos de ejemplo <span class="hint" style="margin:0;font-weight:400">datos ilustrativos</span></p>
+    <div class="chips" id="casos">
+     <button data-caso="0">Roberto, 59 años</button>
+     <button data-caso="1">Leticia, 57 años</button>
+     <button data-caso="2">Ing. Martínez, 61</button>
+    </div>
+   </div>
+   <div class="f"><label class="lbl" for="p_nom">Nombre del cliente</label><input type="text" id="p_nom" data-s="P" data-k="nom" placeholder="Escribe el nombre"></div>
+   <div class="f"><p class="lbl">Edad al pensionarse</p>
+    <div class="chips" data-s="P" data-k="edad"><button data-v="60">60</button><button data-v="61">61</button><button data-v="62">62</button><button data-v="63">63</button><button data-v="64">64</button><button data-v="65">65</button></div></div>
+   <div class="f"><label class="lbl" for="p_sem">Semanas cotizadas <output data-o="P.sem"></output></label>
+    <input type="range" id="p_sem" min="500" max="2600" step="10" data-s="P" data-k="sem">
+    <p class="hint">Se necesitan al menos 500 semanas (Ley 73).</p></div>
+   <div class="f"><label class="lbl" for="p_sal">Salario diario promedio <output data-o="P.sal"></output></label>
+    <input type="range" id="p_sal" min="320" max="2930" step="10" data-s="P" data-k="sal">
+    <p class="hint">Promedio de las últimas 250 semanas. Tope: 25 UMA ($2,932.75 diarios).</p></div>
+   <div class="f"><p class="lbl">¿Tiene esposa(o) o concubina(o)?</p>
+    <div class="chips" data-s="P" data-k="esp"><button data-v="1">Sí</button><button data-v="0">No</button></div></div>
+   <div class="f"><p class="lbl">Hijos menores o estudiantes</p>
+    <div class="chips" data-s="P" data-k="hij"><button data-v="0">0</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
+   <div class="m40">
+    <h2>¿Y si aumentamos tu pensión?</h2>
+    <p class="hint" style="margin-bottom:14px">Con la Modalidad 40 sigues cotizando por tu cuenta con un salario más alto.</p>
+    <div class="f"><p class="lbl">Agregar Modalidad 40</p>
+     <div class="chips" data-s="P" data-k="m40"><button data-v="1">Sí, comparar</button><button data-v="0">No</button></div></div>
+    <div id="m40opts">
+     <div class="f"><p class="lbl">Salario para cotizar <span class="v" id="o_uma"></span></p>
+      <div class="chips" data-s="P" data-k="uma"><button data-v="10">10 UMA</button><button data-v="15">15 UMA</button><button data-v="20">20 UMA</button><button data-v="25">25 UMA (tope)</button></div></div>
+     <div class="f"><p class="lbl">¿Cuánto tiempo?</p>
+      <div class="chips" data-s="P" data-k="mes"><button data-v="12">1 año</button><button data-v="24">2 años</button><button data-v="36">3 años</button><button data-v="48">4 años</button><button data-v="60">5 años</button></div></div>
+    </div>
+   </div>
+  </div>
+
+  <div class="card res">
+   <p class="k" id="r_who">Pensión mensual estimada</p>
+   <p class="big" id="r_base"></p>
+   <p class="sub" id="r_baseN"></p>
+   <div id="r_m40box">
+    <p class="k" style="margin-top:22px">Con Modalidad 40</p>
+    <p class="big acc" id="r_m40"></p>
+    <span class="up" id="r_up"></span>
+    <div class="bars" id="r_bars"></div>
+    <div class="stats">
+     <div class="st"><b id="s1"></b><span>Pago del primer mes</span></div>
+     <div class="st"><b id="s2"></b><span>Inversión total estimada</span></div>
+     <div class="st"><b id="s3"></b><span>Recuperas tu inversión en</span></div>
+     <div class="st"><b id="s4"></b><span>Recibirías de más en 20 años</span></div>
+    </div>
+   </div>
+   <div class="warn" id="r_warn" hidden></div>
+   <details><summary>Ver cómo se calcula</summary><table id="r_det"></table></details>
+   <div class="acts">
+    <a class="btn solid" id="wa_p" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+    <button class="btn" data-copy="P">Copiar resumen</button>
+   </div>
+   <p class="note">Estimación ilustrativa con valores 2026 (UMA $117.31, salario mínimo $315.04, cuota Modalidad 40 de 14.438% que sube cada año hasta 18.8% en 2030). No sustituye la resolución oficial del IMSS; Daniel revisa tu caso con tu constancia de semanas.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ===== AHORRO ===== -->
+<section class="panel" id="ahorro" hidden>
+ <div class="grid">
+  <div class="card">
+   <div class="f"><label class="lbl" for="a_edad">Edad actual <output data-o="A.edad"></output></label>
+    <input type="range" id="a_edad" min="25" max="64" step="1" data-s="A" data-k="edad"></div>
+   <div class="f"><p class="lbl">¿A qué edad te quieres retirar?</p>
+    <div class="chips" data-s="A" data-k="ret"><button data-v="55">55</button><button data-v="60">60</button><button data-v="65">65</button><button data-v="70">70</button></div></div>
+   <div class="f"><label class="lbl" for="a_ap">Ahorro mensual <output data-o="A.ap"></output></label>
+    <input type="range" id="a_ap" min="500" max="25000" step="500" data-s="A" data-k="ap"></div>
+   <div class="f"><p class="lbl">Escenario de rendimiento anual</p>
+    <div class="chips" data-s="A" data-k="r"><button data-v="5">Conservador 5%</button><button data-v="7">Moderado 7%</button><button data-v="9">Dinámico 9%</button></div></div>
+   <div class="f"><label class="lbl" for="a_ing">Ingreso anual <output data-o="A.ing"></output></label>
+    <input type="range" id="a_ing" min="120000" max="3000000" step="20000" data-s="A" data-k="ing">
+    <p class="hint">Sirve para calcular cuánto puedes deducir de impuestos.</p></div>
+   <div class="f"><p class="lbl">Tasa de ISR aproximada</p>
+    <div class="chips" data-s="A" data-k="isr"><button data-v="20">20%</button><button data-v="30">30%</button><button data-v="35">35%</button></div></div>
+  </div>
+  <div class="card res">
+   <p class="k" id="a_who">Tendrías al retirarte</p>
+   <p class="big acc" id="a_tot"></p>
+   <p class="sub" id="a_sub"></p>
+   <div class="bars" id="a_bars"></div>
+   <div class="stats">
+    <div class="st"><b id="a1"></b><span>Lo que tú aportas</span></div>
+    <div class="st"><b id="a2"></b><span>Lo que ganan tus ahorros</span></div>
+    <div class="st"><b id="a3"></b><span>Devolución de ISR al año</span></div>
+    <div class="st"><b id="a4"></b><span>Devoluciones en total</span></div>
+   </div>
+   <div class="acts">
+    <a class="btn solid" id="wa_a" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+    <button class="btn" data-copy="A">Copiar resumen</button>
+   </div>
+   <p class="note">Rendimientos ilustrativos, no garantizados. La deducción de un plan personal de retiro tiene tope de 10% del ingreso anual sin pasar de 5 UMA anuales ($213,973). Montos en pesos de hoy, sin descontar inflación.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ===== VIDA ===== -->
+<section class="panel" id="vida" hidden>
+ <div class="grid">
+  <div class="card">
+   <div class="f"><label class="lbl" for="v_ing">Ingreso mensual que tu familia necesitaría <output data-o="V.ing"></output></label>
+    <input type="range" id="v_ing" min="5000" max="150000" step="1000" data-s="V" data-k="ing"></div>
+   <div class="f"><p class="lbl">¿Por cuántos años?</p>
+    <div class="chips" data-s="V" data-k="an"><button data-v="5">5</button><button data-v="10">10</button><button data-v="15">15</button><button data-v="20">20</button></div></div>
+   <div class="f"><label class="lbl" for="v_deu">Deudas (hipoteca, autos, tarjetas) <output data-o="V.deu"></output></label>
+    <input type="range" id="v_deu" min="0" max="5000000" step="50000" data-s="V" data-k="deu"></div>
+   <div class="f"><label class="lbl" for="v_edu">Educación de los hijos <output data-o="V.edu"></output></label>
+    <input type="range" id="v_edu" min="0" max="3000000" step="50000" data-s="V" data-k="edu"></div>
+   <div class="f"><label class="lbl" for="v_fun">Gastos finales <output data-o="V.fun"></output></label>
+    <input type="range" id="v_fun" min="0" max="300000" step="10000" data-s="V" data-k="fun"></div>
+   <div class="f"><label class="lbl" for="v_aho">Ahorros y seguros que ya tienes <output data-o="V.aho"></output></label>
+    <input type="range" id="v_aho" min="0" max="5000000" step="50000" data-s="V" data-k="aho"></div>
+  </div>
+  <div class="card res">
+   <p class="k">Suma asegurada sugerida</p>
+   <p class="big acc" id="v_tot"></p>
+   <p class="sub" id="v_sub"></p>
+   <div class="bars" id="v_bars"></div>
+   <div class="acts">
+    <a class="btn solid" id="wa_v" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+    <button class="btn" data-copy="V">Copiar resumen</button>
+   </div>
+   <p class="note">Guía para conversar, no una cotización. El costo del seguro depende de la edad, la salud y la aseguradora; la Lic. Claudia Larragoiti (55 3939 8385) cotiza con AXA, GNP, MAPFRE, AIG y otras.</p>
+  </div>
+ </div>
+</section>
+</main>
+
+<style>
+.foot{background:var(--brown);color:var(--bg);padding:26px 0;font-size:15px}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:space-between}
+.foot b{font-family:"Great Vibes",cursive;font-size:30px;font-weight:400}
+</style>
+<footer class="foot"><div class="wrap"><b>Arellano Larragoiti Asesores</b><span>Pensiones IMSS · Jubilaciones ISSSTE · Seguros de vida y gastos médicos</span><span>Hecho por <a href="https://www.fishflow.mx" style="color:inherit">FishFlow</a></span></div></footer>
+
+<script>
+{
+const SM=315.04,UMA=117.31,TOPE=25*UMA;
+const $=id=>document.getElementById(id);
+const m=n=>'$'+Math.round(n).toLocaleString('es-MX');
+const G=[[1,80,.563],[1.25,77.11,.814],[1.5,58.18,1.178],[1.75,49.23,1.43],[2,42.67,1.615],[2.25,37.65,1.756],[2.5,33.68,1.868],[2.75,30.48,1.958],[3,27.83,2.033],[3.25,25.6,2.096],[3.5,23.7,2.149],[3.75,22.07,2.195],[4,20.65,2.235],[4.25,19.39,2.271],[4.5,18.29,2.302],[4.75,17.3,2.33],[5,16.41,2.355],[5.25,15.61,2.377],[5.5,14.88,2.398],[5.75,14.22,2.416],[6,13.62,2.433],[1e9,13,2.45]];
+const S={
+ P:{nom:'',edad:65,sem:1350,sal:680,esp:1,hij:0,m40:1,uma:25,mes:60},
+ A:{edad:40,ret:65,ap:3000,r:7,ing:600000,isr:30},
+ V:{ing:30000,an:10,deu:300000,edu:400000,fun:80000,aho:200000}
+};
+const CASOS=[
+ {nom:'Roberto',edad:65,sem:1350,sal:680,esp:1,hij:0,m40:1,uma:25,mes:60},
+ {nom:'Leticia',edad:60,sem:980,sal:450,esp:0,hij:0,m40:1,uma:15,mes:24},
+ {nom:'Ing. Martínez',edad:62,sem:1800,sal:1500,esp:1,hij:1,m40:0,uma:20,mes:36}
+];
+const FMT={sem:v=>v.toLocaleString('es-MX'),edad:v=>v+' años'};
+try{const g=JSON.parse(localStorage.getItem('al_demo')||'null');if(g)for(const k in S)Object.assign(S[k],g[k]||{})}catch(e){}
+
+function ley73(sal,sem,edad,esp,hij){
+ sal=Math.min(sal,TOPE);
+ const v=Math.round(sal/SM*100)/100,g=G.find(x=>v<=x[0]);
+ const ex=Math.max(0,sem-500),a=Math.floor(ex/52),r=ex-a*52,n=a+(r>26?1:r>=13?.5:0);
+ const pct=g[1]+g[2]*n,base=sal*pct/100;
+ let fam=(esp?15:0)+hij*10;const asis=!fam;if(asis)fam=15;
+ const tot=Math.min(base*(1+fam/100),sal),fe=[75,80,85,90,95,100][edad-60]/100;
+ const mes=Math.max(tot*fe*1.11*30.4,SM*30.4);
+ return{sal,v,g,n,pct,base,fam,asis,fe,mes,sem};
+}
+function bars(el,rows){
+ const mx=Math.max(...rows.map(r=>r[1]),1);
+ el.innerHTML=rows.map(r=>`<div class="br"><span>${r[0]}</span><div class="tr"><div class="fl${r[2]?' acc':''}" style="width:${Math.max(r[1]/mx*100,2)}%">${m(r[1])}</div></div></div>`).join('');
+}
+const TXT={};
+function renderP(){
+ const p=S.P,b=ley73(p.sal,p.sem,p.edad,p.esp,p.hij);
+ const nom=p.nom.trim();
+ $('r_who').textContent=nom?`Pensión mensual estimada de ${nom}`:'Pensión mensual estimada';
+ $('r_base').textContent=m(b.mes);
+ $('r_baseN').textContent=`Sin hacer nada más, pensionándose a los ${p.edad} años con ${p.sem.toLocaleString('es-MX')} semanas.`;
+ $('o_uma').textContent=m(p.uma*UMA)+' diarios';
+ $('m40opts').hidden=!p.m40;$('r_m40box').hidden=!p.m40;
+ const w=Math.round(p.mes*4.345),wu=Math.min(w,250),sm=p.uma*UMA;
+ const prom=(wu*sm+(250-wu)*Math.min(p.sal,TOPE))/250;
+ const c=ley73(prom,p.sem+w,p.edad,p.esp,p.hij);
+ let cost=0,first=0;
+ for(let i=0;i<p.mes;i++){const y=2027+Math.floor(i/12),rt=14.438+1.091*Math.min(y-2026,4),x=sm*30.4*rt/100;cost+=x;if(!i)first=x}
+ const dif=c.mes-b.mes;
+ $('r_m40').textContent=m(c.mes);
+ $('r_up').textContent=dif>0?`+${m(dif)} al mes (${Math.round(dif/b.mes*100)}% más)`:'Sin aumento con estos datos';
+ bars($('r_bars'),[['Sin Mod. 40',b.mes],['Con Mod. 40',c.mes,1]]);
+ $('s1').textContent=m(first);$('s2').textContent=m(cost);
+ const rec=dif>0?cost/dif:0;
+ $('s3').textContent=dif>0?(rec<24?Math.ceil(rec)+' meses':(rec/12).toFixed(1).replace('.0','')+' años'):'—';
+ $('s4').textContent=m(Math.max(dif,0)*12*20);
+ const wn=$('r_warn');
+ if(p.sem<500){wn.hidden=false;wn.textContent='Con menos de 500 semanas no hay derecho a pensión por Ley 73.'}
+ else if(p.m40&&wu<250){wn.hidden=false;wn.textContent=`En ${p.mes/12} año(s) de Modalidad 40 solo se reemplaza parte de las últimas 250 semanas. Con 5 años el promedio sube por completo.`}
+ else wn.hidden=true;
+ const row=(a,x)=>`<tr><td>${a}</td><td>${x}</td></tr>`;
+ const d=p.m40?c:b;
+ $('r_det').innerHTML=(p.m40?row('Escenario mostrado','Con Modalidad 40'):'')+
+  row('Salario diario promedio',m(d.sal))+row('Veces salario mínimo',d.v.toFixed(2))+
+  row('Cuantía básica',d.g[1]+'%')+row('Incrementos anuales',`${d.n} × ${d.g[2]}%`)+
+  row('Porcentaje total',d.pct.toFixed(2)+'%')+row(d.asis?'Ayuda asistencial':'Asignaciones familiares',d.fam+'%')+
+  row('Factor por edad',d.fe*100+'%')+row('Incremento por decreto','11%')+row('Semanas consideradas',d.sem.toLocaleString('es-MX'));
+ TXT.P=`*Estimación de pensión IMSS${nom?' – '+nom:''}*\nEdad: ${p.edad} · Semanas: ${p.sem} · Salario promedio: ${m(p.sal)} diarios\nPensión estimada: *${m(b.mes)} al mes*`+
+  (p.m40?`\nCon Modalidad 40 (${p.uma} UMA, ${p.mes/12} año(s)): *${m(c.mes)} al mes* (+${m(Math.max(dif,0))})\nInversión estimada: ${m(cost)}`:'')+
+  `\n\nIng. Daniel José Arellano · 55 2128 1378`;
+}
+function renderA(){
+ const a=S.A,n=Math.max(1,a.ret-a.edad),i=a.r/100/12;
+ const fv=k=>a.ap*((1+i)**(12*k)-1)/i;
+ const tot=fv(n),apo=a.ap*12*n;
+ $('a_who').textContent=`Tendrías a los ${Math.max(a.ret,a.edad+1)} años`;
+ $('a_tot').textContent=m(tot);
+ $('a_sub').textContent=`Ahorrando ${m(a.ap)} al mes durante ${n} años. Equivale a ${m(tot/240)} al mes por 20 años, sin contar rendimientos.`;
+ const pts=[];for(let k=5;k<n;k+=5)pts.push(k);pts.push(n);
+ bars($('a_bars'),pts.slice(-6).map(k=>[`A los ${a.edad+k}`,fv(k),k==n]));
+ const ded=Math.min(a.ap*12,a.ing*.1,5*UMA*365),dev=ded*a.isr/100;
+ $('a1').textContent=m(apo);$('a2').textContent=m(tot-apo);$('a3').textContent=m(dev);$('a4').textContent=m(dev*n);
+ TXT.A=`*Plan de ahorro para el retiro*\nAhorro: ${m(a.ap)} al mes por ${n} años (escenario ${a.r}%)\nAl retiro: *${m(tot)}*\nDevolución de ISR estimada: ${m(dev)} al año\n\nIng. Daniel José Arellano · 55 2128 1378`;
+}
+function renderV(){
+ const v=S.V,inc=v.ing*12*v.an,tot=Math.max(inc+v.deu+v.edu+v.fun-v.aho,0);
+ $('v_tot').textContent=m(tot);
+ $('v_sub').textContent=`Para que tu familia mantenga ${m(v.ing)} al mes durante ${v.an} años y quede libre de deudas.`;
+ bars($('v_bars'),[['Ingreso familiar',inc],['Deudas',v.deu],['Educación',v.edu],['Gastos finales',v.fun],['Ya tienes',v.aho],['Te falta cubrir',tot,1]]);
+ TXT.V=`*Protección para mi familia*\nSuma asegurada sugerida: *${m(tot)}*\n(${m(v.ing)} al mes por ${v.an} años, deudas y educación)\n\nLic. Claudia Larragoiti · 55 3939 8385`;
+}
+const R={P:renderP,A:renderA,V:renderV};
+function sync(){
+ for(const el of document.querySelectorAll('[data-s][data-k]')){
+  const val=S[el.dataset.s][el.dataset.k];
+  if(el.classList.contains('chips'))for(const b of el.children)b.classList.toggle('on',b.dataset.v==String(val));
+  else if(document.activeElement!==el)el.value=val;
+ }
+ for(const o of document.querySelectorAll('[data-o]')){const[s,k]=o.dataset.o.split('.'),v=S[s][k];o.textContent=FMT[k]?FMT[k](v):m(v)}
+}
+function all(){sync();renderP();renderA();renderV();
+ for(const k of['P','A','V'])$('wa_'+k.toLowerCase()).href='https://wa.me/?text='+encodeURIComponent(TXT[k]);
+ try{localStorage.setItem('al_demo',JSON.stringify(S))}catch(e){}}
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset.k)return;S[t.dataset.s][t.dataset.k]=t.type=='text'?t.value:Number(t.value);
+ for(const b of document.querySelectorAll('#casos button'))b.classList.remove('on');all()});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const c=b.closest('.chips[data-k]');
+ if(c&&b.dataset.v!=null){S[c.dataset.s][c.dataset.k]=Number(b.dataset.v);all()}
+ if(b.dataset.caso!=null){Object.assign(S.P,CASOS[b.dataset.caso]);all();for(const x of document.querySelectorAll('#casos button'))x.classList.toggle('on',x===b)}
+ if(b.dataset.copy){const t=TXT[b.dataset.copy].replace(/\*/g,'');navigator.clipboard.writeText(t).then(()=>{b.textContent='¡Copiado!';setTimeout(()=>b.textContent='Copiar resumen',1600)}).catch(()=>{b.textContent='No se pudo copiar'})}
+ if(b.dataset.t)go(b.dataset.t);
+});
+function go(t){
+ if(!['pension','ahorro','vida'].includes(t))t='pension';
+ for(const p of document.querySelectorAll('.panel'))p.hidden=p.id!==t;
+ for(const b of document.querySelectorAll('.tab'))b.setAttribute('aria-selected',b.dataset.t===t);
+ try{if(location.hash!=='#'+t)history.replaceState(null,'','#'+t)}catch(e){}
+}
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+go(location.hash.slice(1));all();
+}
+</script>
+</body>
+</html>
