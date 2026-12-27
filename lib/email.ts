@@ -28,7 +28,7 @@ export const SENDERS = {
   fishflowFacturacion: 'FishFlow <facturacion@fishflow.mx>',
 
   /** Mario Citalán — cuestionarios, resultados y newsletter. */
-  marioCitalan: 'Mario Citalán <mariocitalan@fishflow.mx>',
+  marioCitalan: 'Mario Citalán <drmc@mariocitalan.net>',
   /** TherapyOS — resúmenes de sesión a pacientes de Mario. */
   therapyos: 'TherapyOS · Mario Citalán <noreply@fishflow.mx>',
 

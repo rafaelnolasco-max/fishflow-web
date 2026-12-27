@@ -215,7 +215,7 @@ export async function POST(req: Request) {
           headers: {
             // Gmail y Apple Mail pintan un botón nativo de "Cancelar suscripción"
             // cuando existe esta cabecera, y ambos lo toman como señal de correo
-            // legítimo. Sin ella, un remitente nuevo como mariocitalan@fishflow.mx
+            // legítimo. Sin ella, un remitente nuevo como drmc@mariocitalan.net
             // tiene muchas más probabilidades de caer en Promociones o en spam.
             'List-Unsubscribe': `<mailto:${REPLY_TO}?subject=Baja%20de%20la%20lista>`,
             'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',

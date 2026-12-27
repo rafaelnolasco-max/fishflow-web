@@ -9,7 +9,7 @@ export const runtime = 'nodejs'
 
 // Envía por correo la respuesta que Mario revisó en el panel.
 //
-// - Sale de "Mario Citalán <mariocitalan@fishflow.mx>" con su marca.
+// - Sale de "Mario Citalán <drmc@mariocitalan.net>" con su marca.
 // - Reply-To a su Gmail: si la persona contesta, le llega directo a él.
 // - Copia oculta a su Gmail, para que tenga el hilo en su bandeja.
 // - Marca la solicitud como contactada y guarda el texto que se envió.

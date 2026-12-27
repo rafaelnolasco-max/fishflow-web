@@ -2310,7 +2310,7 @@ function RespuestaSugerida({
       />
       {canal === "email" && (
         <div style={{ fontSize: 11.5, color: C.muted, marginTop: 4 }}>
-          Sale con tu firma y tu marca desde mariocitalan@fishflow.mx. Si responde, te llega a tu Gmail.
+          Sale con tu firma y tu marca desde drmc@mariocitalan.net. Si responde, te llega a tu Gmail.
         </div>
       )}
 
