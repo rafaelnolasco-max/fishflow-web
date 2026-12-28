@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Tu proyección de pensión · Arellano Larragoiti Asesores</title>
+<meta name="description" content="Compara a qué edad retirarte, cuánto invertir y cuánto cobrarías. Ejemplo preparado por Arellano Larragoiti Asesores." />
+<meta name="robots" content="noindex,nofollow" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F2D489'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='34' fill='%235B2A1E'%3EAL%3C/text%3E%3C/svg%3E" />
+<meta property="og:title" content="Tu proyección de pensión, paso a paso" />
+<meta property="og:description" content="Toca una edad y ve cuánto cobrarías, cuánto inviertes y desde cuándo ya vas ganando." />
+<meta property="og:image" content="https://www.fishflow.mx/demos/arellano-v2/og.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="apple-touch-icon" href="daniel.jpg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Allura&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+/* ===== RESPONSIVE BASE (FishFlow) ===== */
+*{box-sizing:border-box;}
+*,*::before,*::after{min-width:0;}
+html,body{margin:0;padding:0;overflow-x:hidden;max-width:100%;}
+img,svg,video,canvas,iframe{max-width:100%;}
+img,svg,video{display:block;height:auto;}
+.ff-container{width:100%;max-width:var(--ff-max,1180px);margin-inline:auto;padding-inline:var(--ff-pad,clamp(18px,4vw,56px));}
+.ff-grid{display:grid;gap:var(--ff-gap,18px);grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ff-min,240px)),1fr));}
+.ff-grid--sm{--ff-min:170px;}.ff-grid--md{--ff-min:240px;}.ff-grid--lg{--ff-min:300px;}
+.ff-tablewrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.ff-tablewrap > table{min-width:var(--ff-tablemin,520px);}
+.ff-hide-mobile{}.ff-stack-mobile{}
+@media(max-width:600px){:root{--ff-pad:18px;}.ff-hide-mobile{display:none !important;}.ff-stack-mobile{flex-direction:column !important;align-items:stretch !important;}.ff-stack-mobile > *{width:100% !important;}.ff-grid{--ff-gap:14px;}}
+/* ===== /RESPONSIVE BASE ===== */
+:root{  --cream:#FBF3DC; --sand:#F2D489; --sand-2:#F7E6B0; --paper:#FFFCF4;
+  --brown:#5B2A1E; --brown-2:#7A4232; --olive:#5F7F22; --olive-2:#7E9F35;
+  --orange:#E1762A; --ink:#2E1A12; --muted:#6E5A4E; --line:#E8D9B5; --line-2:#D9C493;
+  --navy:#2D5C8A; --wa:#25D366;
+  --fx-navy:#083B4C; --fx-cyan:#42C7E8; --fx-orange:#FF8A2A;
+  --f-script:"Allura",cursive; --f-cond:"Barlow Condensed",sans-serif; --f-body:"Barlow",system-ui,sans-serif;
+}
+body{font-family:var(--f-body);font-size:18px;line-height:1.5;color:var(--ink);background:var(--cream);}
+a{color:inherit;text-decoration:none;}
+h1,h2,h3{font-family:var(--f-cond);font-weight:700;line-height:1.12;margin:0;color:var(--brown);}
+button{font-family:inherit;cursor:pointer;}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px;}
+.demo{background:var(--fx-navy);color:#fff;font-size:15px;text-align:center;padding:9px 0;}
+.demo a{color:var(--fx-cyan);font-weight:600;white-space:nowrap;}
+
+.sky{background:linear-gradient(180deg,#F2D489 0%,#F8E4A6 48%,#F3E6B4 74%,#C9CF86 100%);position:relative;}
+.top__in{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap;padding-block:20px 0;}
+.wm{font-family:var(--f-script);color:var(--brown);font-size:clamp(34px,5vw,46px);line-height:1;}
+.asesor{display:flex;align-items:center;gap:10px;font-size:16px;line-height:1.25;color:var(--brown);}
+.asesor img{width:48px;height:48px;border-radius:50%;}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:20px clamp(24px,5vw,72px);align-items:end;padding-top:clamp(22px,3.4vw,40px);}
+.hero h1{font-size:clamp(25px,2.9vw,34px);font-weight:600;max-width:26ch;}
+.num{font-family:var(--f-cond);font-weight:700;font-size:clamp(76px,13vw,148px);line-height:.95;color:var(--brown);font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:4px 0 6px;}
+.hero p{margin:0;font-size:19px;color:var(--brown);max-width:42ch;}
+.facts{margin:0;}
+.facts div{display:flex;justify-content:space-between;gap:14px;align-items:baseline;padding:10px 0;border-top:1px solid rgba(91,42,30,.25);}
+.facts dt{color:var(--brown);}
+.facts dd{margin:0;font-family:var(--f-cond);font-weight:700;font-size:25px;color:var(--brown);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}
+@media(max-width:860px){.hero{grid-template-columns:1fr;}}
+@media(max-width:600px){.facts{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;}.facts div{display:block;padding:7px 0;}.facts dt{font-size:16px;}.facts dd{text-align:left;}.garden .z .tag{display:none;}.garden .on{z-index:2;}}
+.garden{display:grid;grid-template-columns:repeat(12,1fr);align-items:end;height:clamp(300px,34vw,380px);margin-top:10px;}
+.garden button{border:0;background:none;padding:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;}
+.garden svg{max-width:none;overflow:visible;transition:opacity .2s;opacity:.62;}
+.garden button:hover svg,.garden .on svg,.garden .z svg{opacity:1;}
+.garden .tag{font-family:var(--f-cond);font-weight:700;font-size:19px;color:#fff;background:var(--brown);border-radius:9px;padding:3px 9px;margin-bottom:4px;white-space:nowrap;visibility:hidden;}
+.garden .on .tag{visibility:visible;}
+.garden .z .tag{visibility:visible;background:none;color:var(--brown);padding:3px 0;font-size:17px;}
+.soil{background:var(--brown);color:#FFF3DF;padding:0 0 26px;position:relative;}
+.soil::before{content:"";position:absolute;left:0;right:0;top:-9px;height:12px;background:radial-gradient(circle at 9px 11px,var(--brown) 9px,transparent 9.6px) 0 0/15px 12px repeat-x;}
+.ageL{display:grid;grid-template-columns:repeat(12,1fr);text-align:center;font-family:var(--f-cond);font-weight:600;font-size:clamp(15px,1.8vw,21px);padding:9px 0 4px;color:#E6CDB2;}
+.ageL .on{color:#fff;box-shadow:inset 0 -3px var(--orange);}
+.unit{font-size:16px;color:#E6CDB2;margin:8px 0 20px;}
+.ctl{display:flex;flex-wrap:wrap;gap:20px 44px;}
+.lbl{font-weight:600;font-size:17px;margin-bottom:8px;}
+.seg{display:inline-flex;border:2px solid #A6765F;border-radius:14px;overflow:hidden;max-width:100%;}
+.seg button{font-size:17px;font-weight:600;min-height:48px;padding:8px 16px;border:0;background:none;color:#FFF3DF;}
+.seg button[aria-pressed=true]{background:#FFF3DF;color:var(--brown);}
+.step{display:inline-flex;align-items:center;gap:6px;}
+.step button{width:52px;height:52px;border-radius:14px;border:2px solid #A6765F;background:none;color:#FFF3DF;font-size:28px;line-height:1;}
+.step button:disabled{opacity:.35;cursor:default;}
+.step b{font-family:var(--f-cond);font-size:25px;min-width:7.2em;text-align:center;}
+.block{padding-top:clamp(44px,6vw,76px);}
+.block h2{font-size:clamp(29px,3.8vw,44px);margin-bottom:8px;text-wrap:balance;}
+.sub{margin:0 0 22px;color:var(--muted);max-width:62ch;}
+.find{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid var(--brown);}
+.find article{padding:22px clamp(14px,2.2vw,28px) 6px 0;display:flex;flex-direction:column;align-items:flex-start;}
+.find article+article{border-left:1px solid var(--line-2);padding-left:clamp(14px,2.2vw,28px);}
+.find h3{font-size:25px;margin-bottom:8px;}
+.find p{margin:0 0 16px;}
+.find button{margin-top:auto;font-size:17px;font-weight:600;min-height:48px;padding:8px 18px;border-radius:999px;border:2px solid var(--brown);background:none;color:var(--brown);}
+.find button:hover{background:var(--brown);color:#fff;}
+@media(max-width:860px){.find{grid-template-columns:1fr;}.find article+article{border-left:0;border-top:1px solid var(--line-2);padding-left:0;}.find article{padding:20px 0;}}
+#plot{width:100%;}
+#plot svg{overflow:visible;display:block;}
+#plot text{font-family:var(--f-body);font-size:16px;fill:var(--muted);}
+#plot .b{font-family:var(--f-cond);font-weight:700;font-size:21px;}
+.life{display:grid;grid-template-columns:minmax(260px,1fr) 1.5fr;gap:18px clamp(24px,5vw,64px);align-items:center;margin-top:20px;}
+@media(max-width:860px){.life{grid-template-columns:1fr;}}
+.life label{font-weight:600;display:flex;justify-content:space-between;align-items:baseline;}
+.life output{font-family:var(--f-cond);font-weight:700;font-size:30px;color:var(--brown);}
+input[type=range]{width:100%;height:44px;accent-color:var(--olive);margin:0;}
+.life p{margin:0;font-size:20px;}
+.pay{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(28px,5vw,72px);align-items:start;}
+@media(max-width:860px){.pay{grid-template-columns:1fr;}}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;}
+th{text-align:right;font-weight:600;font-size:16px;color:var(--muted);padding:8px 8px 8px 0;border-bottom:2px solid var(--brown);}
+td{text-align:right;padding:11px 8px 11px 0;border-bottom:1px solid var(--line-2);}
+th:first-child,td:first-child{text-align:left;}
+tfoot td{font-weight:700;color:var(--brown);border-bottom:0;}
+.note{font-size:16px;color:var(--muted);margin:10px 0 0;}
+.pay h3{font-size:25px;margin-bottom:12px;}
+.vs__r{margin-bottom:14px;}
+.vs__r span{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px;}
+.vs__r div{height:22px;border-radius:5px;transition:width .3s;}
+.way{list-style:none;margin:30px 0 0;padding:0;}
+.way li{padding:0 0 18px 26px;border-left:3px solid var(--olive);position:relative;}
+.way li:last-child{border-color:transparent;padding-bottom:0;}
+.way li::before{content:"";position:absolute;left:-9.5px;top:5px;width:16px;height:16px;border-radius:50%;background:var(--olive);}
+.way li:last-child::before{background:var(--orange);}
+.way b{display:block;color:var(--brown);line-height:1.3;}
+.fin{background:var(--brown);color:#FFF3DF;margin-top:clamp(40px,6vw,64px);padding:clamp(34px,5vw,56px) 0;}
+.fin h2{color:#fff;font-size:clamp(28px,4vw,42px);}
+.fin p{max-width:60ch;color:#EBD8C1;margin:8px 0 20px;}
+.btns{display:flex;flex-wrap:wrap;gap:12px;}
+.btn{font-weight:600;font-size:18px;padding:14px 24px;border-radius:999px;border:2px solid #FFF3DF;background:none;color:#FFF3DF;}
+.btn--wa{background:var(--wa);border-color:var(--wa);color:#05210F;}
+.fine{font-size:16px;color:var(--muted);padding-block:26px 36px;}
+.fine p{margin:0 0 8px;max-width:90ch;}
+@media print{.demo,.ctl,.btns,.find button,.life label,.life input{display:none!important;}body{font-size:14px;}.find,.pay,#plot{break-inside:avoid;}*{print-color-adjust:exact;-webkit-print-color-adjust:exact;}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;}}
+</style>
+</head>
+<body>
+<div class="demo"><div class="ff-container">Demo de FishFlow con números de un caso real. El nombre está cambiado. <a href="./#calculadoras">Ir a las calculadoras</a></div></div>
+<header class="sky"><div class="ff-container">
+  <div class="top__in"><a class="wm" href="./">Arellano Larragoiti</a>
+    <div class="asesor"><img src="daniel.jpg" alt="" width="48" height="48"><span><b>Ing. Daniel José Arellano</b><br>Asesor Patrimonial y de Retiro</span></div></div>
+  <div class="hero" aria-live="polite">
+    <div><h1 id="bT"></h1><div class="num" id="bP"></div><p id="bS"></p></div>
+    <dl class="facts">
+      <div><dt>Si no haces nada</dt><dd id="fB"></dd></div>
+      <div><dt>Inviertes en total</dt><dd id="fI"></dd></div>
+      <div><dt>Lo recuperas en</dt><dd id="fR"></dd></div>
+      <div><dt>Empiezas a pagar</dt><dd id="fS"></dd></div>
+    </dl>
+  </div>
+  <div class="garden" id="garden" role="group" aria-label="Pensión al mes según la edad de retiro"></div>
+</div></header>
+<div class="soil"><div class="ff-container">
+  <div class="ageL" id="ageL" aria-hidden="true"></div>
+  <p class="unit" id="unit"></p>
+  <div class="ctl">
+    <div><div class="lbl">Me retiro a los</div><div class="step"><button id="men" aria-label="Medio año antes">−</button><b id="stp"></b><button id="mas" aria-label="Medio año después">+</button></div></div>
+    <div><div class="lbl" id="l2">Pago con</div><div class="seg" id="mod" role="group" aria-labelledby="l2"><button data-v="m40">Modalidad 40</button><button data-v="m10">Modalidad 10</button></div></div>
+    <div><div class="lbl" id="l3">Lo veo en pesos</div><div class="seg" id="pes" role="group" aria-labelledby="l3"><button data-v="fut">de ese año</button><button data-v="hoy">de hoy</button></div></div>
+  </div>
+</div></div>
+<main>
+<section class="block"><div class="ff-container"><h2>Tres planes que vale la pena comparar</h2><p class="sub">Los tres en pesos de hoy, para que se puedan comparar parejo.</p><div class="find" id="find"></div></div></section>
+<section class="block"><div class="ff-container"><h2 id="cruce"></h2><p class="sub">La línea verde es lo cobrado menos lo que pagaste. La punteada es lo que juntarías sin hacer nada.</p><div id="plot"></div>
+  <div class="life"><div><label for="viv">Si vives hasta los <output id="vO"></output></label><input type="range" id="viv" min="70" max="95" step="1" value="85"></div><p id="say"></p></div></div></section>
+<section class="block"><div class="ff-container"><h2>Lo que pagas y cuándo</h2><p class="sub">Son 58 meses de pagos antes de retirarte.</p><div class="pay">
+  <div><table><thead><tr><th>Año</th><th>Al mes</th><th>Meses</th><th>En el año</th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table><p class="note" id="tn"></p></div>
+  <div><h3>Misma pensión, distinto costo</h3><div id="vs"></div><ol class="way" id="way"></ol></div>
+</div></div></section>
+</main>
+
+<section class="fin"><div class="ff-container"><h2 id="cT"></h2><p>Mándale a Daniel la opción que más te gustó y la revisan juntos, con tus dudas y tus tiempos.</p><div class="btns"><a class="btn btn--wa" id="wa" target="_blank" rel="noopener">Escribirle a Daniel</a><button class="btn" onclick="window.print()">Guardar en PDF</button></div></div></section>
+<footer class="ff-container fine"><p>Proyección con Ley 73 del IMSS. Supone que la UMA, el salario mínimo y los topes suben 5% cada año. "Pesos de hoy" le quita ese 5% anual a cada cifra, a precios de 2026. La suma de lo cobrado no incluye los aumentos anuales de la pensión.</p><p>"Lo recuperas en" cuenta los meses en que la pensión extra, contra la mínima garantizada de ese mismo año, paga lo invertido. La gráfica también descuenta las pensiones que dejas de cobrar por esperar e incluye aguinaldo.</p><p>Es una estimación, no una resolución del IMSS.</p></footer>
+
+<script src="jardin.js"></script>
+<script>
+(function(){
+var D={"m40":[{"e":60.0,"ini":"2027-07","ret":"2032-05","sem":1771,"sal":3079,"p":65447,"cap":false,"pagos":[[2027,14823.19,6],[2028,15864.67,12],[2029,16905.19,12],[2030,17946.67,12],[2031,17946.67,12],[2032,17946.67,4]],"cob":[12762219,17016292,21270365,25524438,29778511]},{"e":60.5,"ini":"2028-01","ret":"2032-11","sem":1797,"sal":3079,"p":70982,"cap":false,"pagos":[[2028,15864.67,12],[2029,16905.19,12],[2030,17946.67,12],[2031,17946.67,12],[2032,17946.67,10]],"cob":[13380013,17993811,22607609,27221406,31835204]},{"e":61.0,"ini":"2028-07","ret":"2033-05","sem":1823,"sal":3233,"p":75760,"cap":false,"pagos":[[2028,16657.9,6],[2029,17750.45,12],[2030,18844.0,12],[2031,18844.0,12],[2032,18844.0,12],[2033,18844.0,4]],"cob":[13788358,18712771,23637185,28561598,33486012]},{"e":61.5,"ini":"2029-01","ret":"2033-11","sem":1849,"sal":3233,"p":81802,"cap":false,"pagos":[[2029,17750.45,12],[2030,18844.0,12],[2031,18844.0,12],[2032,18844.0,12],[2033,18844.0,10]],"cob":[14356199,19673309,24990420,30307530,35624641]},{"e":62.0,"ini":"2029-07","ret":"2034-05","sem":1875,"sal":3395,"p":87264,"cap":false,"pagos":[[2029,18637.97,6],[2030,19786.2,12],[2031,19786.2,12],[2032,19786.2,12],[2033,19786.2,12],[2034,19786.2,4]],"cob":[14747547,20419680,26091814,31763947,37436080]},{"e":62.5,"ini":"2030-01","ret":"2034-11","sem":1901,"sal":3395,"p":93849,"cap":false,"pagos":[[2030,19786.2,12],[2031,19786.2,12],[2032,19786.2,12],[2033,19786.2,12],[2034,19786.2,10]],"cob":[15250502,21350703,27450903,33551104,39651305]},{"e":63.0,"ini":"2030-07","ret":"2035-05","sem":1927,"sal":3565,"p":100067,"cap":false,"pagos":[[2030,20775.51,6],[2031,20775.51,12],[2032,20775.51,12],[2033,20775.51,12],[2034,20775.51,12],[2035,20775.51,4]],"cob":[15610425,22114769,28619113,35123457,41627801]},{"e":63.5,"ini":"2031-01","ret":"2035-11","sem":1953,"sal":3565,"p":107236,"cap":false,"pagos":[[2031,20775.51,12],[2032,20775.51,12],[2033,20775.51,12],[2034,20775.51,12],[2035,20775.51,12]],"cob":[16031775,23002111,29972448,36942785,43913122]},{"e":64.0,"ini":"2031-07","ret":"2036-05","sem":1979,"sal":3743,"p":113788,"cap":true,"pagos":[[2031,21814.29,6],[2032,21814.29,12],[2033,21814.29,12],[2034,21814.29,12],[2035,21814.29,12],[2036,21814.29,4]],"cob":[16271634,23667831,31064028,38460225,45856422]},{"e":64.5,"ini":"2032-01","ret":"2036-11","sem":2005,"sal":3743,"p":113788,"cap":true,"pagos":[[2032,21814.29,12],[2033,21814.29,12],[2034,21814.29,12],[2035,21814.29,12],[2036,21814.29,10]],"cob":[15532014,22928211,30324408,37720605,45116803]},{"e":65.0,"ini":"2032-07","ret":"2037-05","sem":2031,"sal":3930,"p":119477,"cap":true,"pagos":[[2032,22905.0,6],[2033,22905.0,12],[2034,22905.0,12],[2035,22905.0,12],[2036,22905.0,12],[2037,22905.0,4]],"cob":[15532014,23298021,31064028,38830035,46596042]}],"m10":[{"e":60.0,"ini":"2027-07","ret":"2032-05","sem":1771,"sal":3079,"p":65447,"cap":false,"pagos":[[2027,16786.09,6,20174.36],[2028,17965.49,12,21591.81],[2029,19143.8,12,23007.96],[2030,20323.19,12,24425.42],[2031,20323.19,12,24425.42],[2032,20323.19,4,24425.42]],"cob":[12762219,17016292,21270365,25524438,29778511]},{"e":60.5,"ini":"2028-01","ret":"2032-11","sem":1797,"sal":3079,"p":70982,"cap":false,"pagos":[[2028,17965.49,12,21591.81],[2029,19143.8,12,23007.96],[2030,20323.19,12,24425.42],[2031,20323.19,12,24425.42],[2032,20323.19,10,24425.42]],"cob":[13380013,17993811,22607609,27221406,31835204]},{"e":61.0,"ini":"2028-07","ret":"2033-05","sem":1823,"sal":3233,"p":75760,"cap":false,"pagos":[[2028,19045.08,6,22671.4],[2029,20294.2,12,24158.36],[2030,21544.47,12,25646.69],[2031,21544.47,12,25646.69],[2032,21544.47,12,25646.69],[2033,21544.47,4,25646.69]],"cob":[13788358,18712771,23637185,28561598,33486012]},{"e":61.5,"ini":"2029-01","ret":"2033-11","sem":1849,"sal":3233,"p":81802,"cap":false,"pagos":[[2029,20294.2,12,24158.36],[2030,21544.47,12,25646.69],[2031,21544.47,12,25646.69],[2032,21544.47,12,25646.69],[2033,21544.47,10,25646.69]],"cob":[14356199,19673309,24990420,30307530,35624641]},{"e":62.0,"ini":"2029-07","ret":"2034-05","sem":1875,"sal":3395,"p":87264,"cap":false,"pagos":[[2029,21502.12,6,25366.28],[2030,22826.8,12,26929.02],[2031,22826.8,12,26929.02],[2032,22826.8,12,26929.02],[2033,22826.8,12,26929.02],[2034,22826.8,4,26929.02]],"cob":[14747547,20419680,26091814,31763947,37436080]},{"e":62.5,"ini":"2030-01","ret":"2034-11","sem":1901,"sal":3395,"p":93849,"cap":false,"pagos":[[2030,22826.8,12,26929.02],[2031,22826.8,12,26929.02],[2032,22826.8,12,26929.02],[2033,22826.8,12,26929.02],[2034,22826.8,10,26929.02]],"cob":[15250502,21350703,27450903,33551104,39651305]},{"e":63.0,"ini":"2030-07","ret":"2035-05","sem":1927,"sal":3565,"p":100067,"cap":false,"pagos":[[2030,24173.25,6,28275.47],[2031,24173.25,12,28275.47],[2032,24173.25,12,28275.47],[2033,24173.25,12,28275.47],[2034,24173.25,12,28275.47],[2035,24173.25,4,28275.47]],"cob":[15610425,22114769,28619113,35123457,41627801]},{"e":63.5,"ini":"2031-01","ret":"2035-11","sem":1953,"sal":3565,"p":107236,"cap":false,"pagos":[[2031,24173.25,12,28275.47],[2032,24173.25,12,28275.47],[2033,24173.25,12,28275.47],[2034,24173.25,12,28275.47],[2035,24173.25,10,28275.47]],"cob":[16031775,23002111,29972448,36942785,43913122]},{"e":64.0,"ini":"2031-07","ret":"2036-05","sem":1979,"sal":3743,"p":113788,"cap":true,"pagos":[[2031,25587.02,6,29689.25],[2032,25587.02,12,29689.25],[2033,25587.02,12,29689.25],[2034,25587.02,12,29689.25],[2035,25587.02,12,29689.25],[2036,25587.02,4,29689.25]],"cob":[16271634,23667831,31064028,38460225,45856422]},{"e":64.5,"ini":"2032-01","ret":"2036-11","sem":2005,"sal":3743,"p":113788,"cap":true,"pagos":[[2032,25587.02,12,29689.25],[2033,25587.02,12,29689.25],[2034,25587.02,12,29689.25],[2035,25587.02,12,29689.25],[2036,25587.02,10,29689.25]],"cob":[15532014,22928211,30324408,37720605,45116803]},{"e":65.0,"ini":"2032-07","ret":"2037-05","sem":2031,"sal":3930,"p":119477,"cap":true,"pagos":[[2032,27071.49,6,31173.71],[2033,27071.49,12,31173.71],[2034,27071.49,12,31173.71],[2035,27071.49,12,31173.71],[2036,27071.49,12,31173.71],[2037,27071.49,4,31173.71]],"cob":[15532014,23298021,31064028,38830035,46596042]}],"base":{"calc":9733,"p":14246,"sem":1494,"sal":518,"cob":[2778003,3704004,4630005,5556005,6482006]},"hist":[["2020-01","2020-05"],["2020-07","2021-12"],["2022-01","2023-01"],["2023-01","2023-01"],["2023-01","2023-10"],["2023-11","2025-04"],["2025-07","2025-12"],["2026-02","2026-12"]]};
+var MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+var st={i:0,mod:'m40',pes:'fut',viv:85};
+var $=function(x){return document.getElementById(x);};
+var nf=new Intl.NumberFormat('es-MX',{maximumFractionDigits:0});
+function $$(n){return (n<0?'-$':'$')+nf.format(Math.abs(Math.round(n)));}
+function sh(n){var a=Math.abs(n),g=n<0?'-$':'$';return a>=1e6?g+(a/1e6).toFixed(1)+' M':g+nf.format(Math.round(a/1e3))+' mil';}
+function mill(n){return Math.abs(n)>=1e6?'$'+(n/1e6).toFixed(1)+' millones':$$(n);}
+function ed(e){return Math.floor(e)+(e%1?'½':'');}
+function edL(e){return Math.floor(e)+(e%1?' años y medio':' años');}
+function edM(a){var m=Math.round(a*12),y=Math.floor(m/12),r=m%12;return y+' años'+(r?' y '+r+(r===1?' mes':' meses'):'');}
+function fy(y,p){return (p||st.pes)==='hoy'?Math.pow(1.05,y-2026):1;}
+function yr(s){return +s.ret.slice(0,4);}
+function fe(m){return MES[+m.slice(5)-1]+' '+m.slice(0,4);}
+function pen(s,p){return s.p/fy(yr(s),p);}
+function inv(s,p){return s.pagos.reduce(function(a,r){return a+r[1]*r[2]/fy(r[0],p);},0);}
+function bas(s,p){return D.base.p*Math.pow(1.05,yr(s)-2032)/fy(yr(s),p);}
+function neto(s,v,p){return pen(s,p)*13*(v-s.e)-inv(s,p);}
+function nada(v){return D.base.p/fy(2032)*13*Math.max(0,v-60);}
+function rec(s,p){return Math.ceil(inv(s,p)/(pen(s,p)-bas(s,p)));}
+function best(L,v,p){return L.reduce(function(a,x){return neto(x,v,p)>neto(a,v,p)?x:a;});}
+function cur(){return D[st.mod][st.i];}
+function press(id,v){$(id).querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===v);});}
+['mod','pes'].forEach(function(k){$(k).addEventListener('click',function(e){var b=e.target.closest('button');if(b){st[k]=b.dataset.v;draw();}});});
+$('men').onclick=function(){st.i--;draw();};$('mas').onclick=function(){st.i++;draw();};
+$('garden').addEventListener('click',function(e){var b=e.target.closest('button');if(b&&b.dataset.v){st.i=+b.dataset.v;draw();$('garden').children[st.i+1].focus({preventScroll:true});}});
+$('find').addEventListener('click',function(e){var b=e.target.closest('button');if(b){st.i=+b.dataset.v;st.pes='hoy';draw();window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});}});
+$('viv').addEventListener('input',function(){st.viv=+this.value;life();});
+function garden(){
+  var L=D[st.mod], u=st.pes==='hoy'?3000:5000, box=$('garden'), w=Math.floor(box.clientWidth/12), ch=(box.clientHeight-Math.min(w*1.15,66)-52)/24;
+  var n0=nada(61)/13;
+  box.innerHTML='<button class="z" disabled aria-label="Sin hacer nada: '+$$(n0)+' al mes"><span class="tag">'+sh(n0)+'</span>'+Jardin.pila(w,Math.max(1,Math.round(n0/u)),ch,0)+'</button>'+
+    L.map(function(x,i){var p=pen(x);return '<button data-v="'+i+'" class="'+(i===st.i?'on':'')+'" aria-pressed="'+(i===st.i)+'" aria-label="'+edL(x.e)+': '+$$(p)+' al mes"><span class="tag">'+sh(p)+'</span>'+Jardin.pila(w,Math.round(p/u),ch,.62+i*.038)+'</button>';}).join('');
+  $('ageL').innerHTML='<span>Nada</span>'+L.map(function(x,i){return '<span class="'+(i===st.i?'on':'')+'">'+ed(x.e)+'</span>';}).join('');
+  $('unit').textContent='Cada moneda son '+$$(u)+' de pensión al mes. Toca una pila para ver ese plan.';
+}
+function life(){
+  var s=cur(), L=D[st.mod], v=st.viv, el=$('plot'), W=el.clientWidth, H=W<600?300:380, l=W<600?62:78, r=12, t=26, b=34, x0=55, x1=95;
+  var I=inv(s), a0=s.e-58/12, top=Math.max(neto(s,95),nada(95)), lo=-I;
+  function X(a){return l+(a-x0)/(x1-x0)*(W-l-r);} function Y(n){return t+(top-n)/(top-lo)*(H-t-b);}
+  var stp=top>2e7?1e7:5e6, g='';
+  for(var q=0;q<=top;q+=stp) g+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+Y(q)+'" y2="'+Y(q)+'" stroke="'+(q?'#E3D2A8':'#8A6A58')+'"/><text x="'+(l-10)+'" y="'+(Y(q)+5)+'" text-anchor="end">'+(q?'$'+q/1e6+' M':'$0')+'</text>';
+  [60,70,80,90].forEach(function(a){g+='<text x="'+X(a)+'" y="'+(H-6)+'" text-anchor="middle">'+a+(a===60?' años':'')+'</text>';});
+  var c=s.e; while(neto(s,c)<nada(c)&&c<95) c+=1/12;
+  var P='M'+X(a0)+' '+Y(0)+' L'+X(s.e)+' '+Y(-I)+' L'+X(95)+' '+Y(neto(s,95));
+  g+='<path d="M'+X(60)+' '+Y(0)+' L'+X(95)+' '+Y(nada(95))+'" stroke="#7A4232" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round" fill="none"/>';
+  g+='<path d="'+P+'" stroke="#5F7F22" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/>';
+  g+='<line x1="'+X(v)+'" x2="'+X(v)+'" y1="'+t+'" y2="'+Y(lo)+'" stroke="#5B2A1E" stroke-width="1.5"/>';
+  g+='<circle cx="'+X(c)+'" cy="'+Y(neto(s,c))+'" r="8" fill="#E1762A" stroke="#FBF3DC" stroke-width="3"/>';
+  var nv=neto(s,v), zv=nada(v);
+  g+='<circle cx="'+X(v)+'" cy="'+Y(nv)+'" r="7" fill="#5F7F22" stroke="#FBF3DC" stroke-width="3"/><circle cx="'+X(v)+'" cy="'+Y(zv)+'" r="6" fill="#7A4232" stroke="#FBF3DC" stroke-width="3"/>';
+  g+='<text class="b" x="'+(X(v)-12)+'" y="'+(Y(nv)-10)+'" text-anchor="end" style="fill:#4B6618">'+sh(nv)+'</text><text class="b" x="'+(X(v)-12)+'" y="'+(Y(zv)-10)+'" text-anchor="end" style="fill:#7A4232">'+sh(zv)+'</text>';
+  el.innerHTML='<svg width="'+W+'" height="'+H+'" role="img" aria-label="Dinero acumulado por edad, con este plan y sin hacer nada">'+g+'</svg>';
+  $('cruce').textContent='A los '+edM(c)+' ya vas ganando';
+  $('vO').textContent=v+' años';
+  var k=best(L,v);
+  $('say').innerHTML='Con este plan te quedan <b>'+mill(nv)+'</b>, contra '+mill(zv)+' sin hacer nada. '+(k===s?'Para esa edad, <b>este es el plan que más te deja</b>.':'El plan que más te deja para esa edad es retirarte a los <b>'+edL(k.e)+'</b>: '+mill(neto(k,v))+'.');
+}
+function draw(){
+  var L=D[st.mod], s=cur(), nm=st.mod==='m40'?'Modalidad 40':'Modalidad 10', p=pen(s), I=inv(s), b0=bas(s);
+  press('mod',st.mod);press('pes',st.pes);$('men').disabled=st.i===0;$('mas').disabled=st.i===10;$('stp').textContent=edL(s.e);
+  $('bT').textContent='Laura, si te retiras a los '+edL(s.e)+' cobrarías al mes';
+  $('bP').textContent=$$(p);
+  $('bS').textContent=(st.pes==='hoy'?'En pesos de hoy. ':'En pesos de '+yr(s)+'. ')+'Son '+(p/b0).toFixed(1)+' veces lo que te tocaría sin hacer nada.'+(s.cap?' Es lo máximo que paga el IMSS en tu caso.':'');
+  $('fB').textContent=$$(b0);$('fI').textContent=$$(I);$('fR').textContent=rec(s)+' meses';$('fS').textContent=fe(s.ini);
+  garden(); life();
+  var A=L[0], T=L[8], B=best(L,85,'hoy');
+  $('find').innerHTML=[
+    ['El que empieza antes','Retirarte a los 60 pide '+$$(inv(A,'hoy'))+' y te da <b>'+$$(pen(A,'hoy'))+' al mes</b>. Es de los que menos cuestan y el que cobras primero.',0,'60 años'],
+    ['El que más te deja','Si vives hasta los 85, retirarte a los '+edL(B.e)+' es lo que más dinero te deja: <b>'+mill(neto(B,85,'hoy'))+'</b> ya descontando lo que pagaste.',L.indexOf(B),edL(B.e)],
+    ['El tope','A los 64 llegas a lo máximo, <b>'+$$(pen(T,'hoy'))+' al mes</b>. Esperar a los 65 ya no sube tu pensión, solo la cobras un año después.',8,'64 años']
+  ].map(function(x){return '<article><h3>'+x[0]+'</h3><p>'+x[1]+'</p><button data-v="'+x[2]+'">Ver el plan de '+x[3]+'</button></article>';}).join('');
+  $('tb').innerHTML=s.pagos.map(function(r){var q=r[1]/fy(r[0]);return '<tr><td>'+r[0]+'</td><td>'+$$(q)+'</td><td>'+r[2]+'</td><td>'+$$(q*r[2])+'</td></tr>';}).join('');
+  $('tf').innerHTML='<tr><td>Total</td><td></td><td>58</td><td>'+$$(I)+'</td></tr>';
+  var t10=s.pagos.reduce(function(a,r){return a+(r[3]||0)*r[2]/fy(r[0]);},0);
+  $('tn').textContent=st.mod==='m10'?'Es el complemento sobre lo que ya paga tu empresa. La Modalidad 10 completa serían '+$$(t10)+'.':'';
+  var a40=inv(D.m40[st.i]), a10=inv(D.m10[st.i]);
+  $('vs').innerHTML=[['Modalidad 40',a40,'var(--olive)'],['Modalidad 10, complemento',a10,'var(--orange)']].map(function(x){return '<div class="vs__r"><span>'+x[0]+'<b>'+$$(x[1])+'</b></span><div style="width:'+(x[1]/a10*100)+'%;background:'+x[2]+'"></div></div>';}).join('')+'<p style="margin:0">Con Modalidad 40 pagas <b>'+$$(a10-a40)+' menos</b> por la misma pensión.</p>';
+  $('way').innerHTML=[['Hoy','Sigues cotizando en tu empresa.'],[fe(s.ini),'Empiezas a pagar '+nm+': '+$$(s.pagos[0][1]/fy(s.pagos[0][0]))+' al mes el primer año.'],[fe(s.ret),'Tramitas tu pensión con '+nf.format(s.sem)+' semanas cotizadas.']].map(function(x){return '<li><b>'+x[0].charAt(0).toUpperCase()+x[0].slice(1)+'</b>'+x[1]+'</li>';}).join('');
+  $('cT').textContent='Tu plan: retirarte a los '+edL(s.e)+' con '+nm;
+  $('wa').href='https://wa.me/525521281378?text='+encodeURIComponent('Hola Daniel, ya vi mi proyección. Me interesa retirarme a los '+edL(s.e)+' con '+nm+'.');
+}
+var rz;addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){garden();life();},120);});
+draw();
+})();
+</script>
+</body>
+</html>

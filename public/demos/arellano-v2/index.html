@@ -7,6 +7,8 @@
 <meta name="description" content="Demo preparado por FishFlow: calculadoras interactivas de pensión IMSS, Modalidad 40, plan de retiro y protección familiar para Arellano Larragoiti Asesores." />
 <meta name="robots" content="noindex" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F2D489'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='34' fill='%235B2A1E'%3EAL%3C/text%3E%3C/svg%3E" />
+<meta property="og:image" content="https://www.fishflow.mx/demos/arellano-v2/og.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="apple-touch-icon" href="daniel.jpg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -93,7 +95,7 @@ h1,h2,h3,h4{font-family:var(--f-cond);font-weight:700;line-height:1.1;margin:0;c
 .person ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--f-cond);font-weight:600;font-size:16px;color:var(--brown);}
 .person li::before{content:"• ";color:var(--orange);}
 .person a.tel{font-family:var(--f-cond);font-weight:700;color:var(--olive);font-size:18px;}
-.hero__strip{height:clamp(90px,14vw,170px);background:url(brotes.jpg) center 60%/cover;}
+.hero{padding-bottom:0;}.hero__strip{display:flex;align-items:flex-end;justify-content:space-around;height:clamp(150px,20vw,230px);max-width:1180px;margin:0 auto;padding:0 18px;}.hero__strip svg{max-width:none;}.hero__soil{height:16px;background:var(--brown);}
 @media(max-width:900px){.hero__in{grid-template-columns:1fr;}}
 
 /* Casos */
@@ -268,7 +270,7 @@ td{padding:13px 12px;border-bottom:1px solid var(--line);}
       <p class="hero__lede">Mueve los botones y ve en pesos cuánto cambia tu pensión si te retiras antes o después, si entras a Modalidad 40 o si empiezas a ahorrar hoy. Luego lo revisamos juntos, con tu caso real.</p>
       <div class="hero__cta">
         <a class="btn btn--brown" href="#calculadoras">Calcular mi pensión <svg class="ico"><use href="#i-arrow"/></svg></a>
-        <a class="btn btn--line" href="#caso">Ver un caso de ejemplo</a>
+        <a class="btn btn--line" href="caso.html">Ver un caso completo</a>
       </div>
     </div>
     <div class="people">
@@ -292,7 +294,7 @@ td{padding:13px 12px;border-bottom:1px solid var(--line);}
       </div>
     </div>
   </div>
-  <div class="hero__strip" role="img" aria-label="Monedas con brotes creciendo"></div>
+  <div class="hero__strip" id="strip" role="img" aria-label="Monedas con brotes creciendo"></div><div class="hero__soil"></div>
 </header>
 
 <!-- CASO DE EJEMPLO -->
@@ -337,6 +339,7 @@ td{padding:13px 12px;border-bottom:1px solid var(--line);}
       <p class="case__note" id="caseNote"></p>
       <div class="case__actions">
         <a class="btn btn--wa" id="caseWa" href="#" target="_blank" rel="noopener"><svg class="ico"><use href="#i-wa"/></svg> Quiero platicar este escenario</a>
+        <a class="btn btn--brown" href="caso.html">Ver un caso completo <svg class="ico"><use href="#i-arrow"/></svg></a>
         <button class="btn btn--line" onclick="window.print()"><svg class="ico"><use href="#i-print"/></svg> Guardar en PDF</button>
       </div>
     </div>
@@ -387,7 +390,7 @@ td{padding:13px 12px;border-bottom:1px solid var(--line);}
             <div class="cols" id="pCols"></div>
             <div class="cols__x"><span>60</span><span>61</span><span>62</span><span>63</span><span>64</span><span>65</span></div>
           </div>
-          <p class="fine">Cálculo con la tabla del artículo 167 de la Ley del Seguro Social de 1973, el 11% de incremento de 2004 y el salario mínimo 2026 ($315.04 diarios). Tope de 25 UMA ($2,932.75 diarios). Es una estimación: no sustituye la resolución del IMSS.</p>
+          <p class="fine">Cálculo con la tabla del artículo 167 de la Ley del Seguro Social de 1973, el 11% de incremento de 2004 y la UMA 2026 ($117.31 diarios). Tope de 25 UMA ($2,932.75 diarios). Es una estimación: no sustituye la resolución del IMSS.</p>
         </div>
       </div>
     </div>
@@ -421,7 +424,7 @@ td{padding:13px 12px;border-bottom:1px solid var(--line);}
             <li><span>Pensión extra al mes</span><b id="mExtra">—</b></li>
             <li><span>Recuperas lo invertido en</span><b id="mRec">—</b></li>
           </ul>
-          <p class="fine">Cuota oficial: 14.438% en 2026, 15.528% en 2027, 16.619% en 2028, 17.709% en 2029 y 18.8% en 2030. Cotizar a 25 UMA en 2026 equivale a $2,932.75 diarios. Se supone que te pensionas al terminar de pagar, con el salario de Modalidad 40 pesando en tus últimas 250 semanas.</p>
+          <p class="fine">Suponiendo que empiezas en 2027. Cuota: 15.528% en 2027, 16.619% en 2028, 17.709% en 2029 y 18.8% en 2030, con meses de 31 días. Cotizar a 25 UMA en 2026 equivale a $2,932.75 diarios. Se supone que te pensionas al terminar de pagar, con el salario de Modalidad 40 pesando en tus últimas 250 semanas.</p>
         </div>
       </div>
     </div>
@@ -566,29 +569,32 @@ td{padding:13px 12px;border-bottom:1px solid var(--line);}
   </div>
 </section>
 
+<script src="jardin.js"></script>
 <script>
 (function(){
+function tira(){var e=document.getElementById("strip"),n=innerWidth<600?6:11,w=Math.floor((e.clientWidth-36)/n),h=e.clientHeight,ch=(h-Math.min(w*1.15,66)-22)/13,o="";for(var i=0;i<n;i++)o+=Jardin.pila(w,Math.round(2+11*i/(n-1)),ch,.55+.45*i/(n-1));e.innerHTML=o;}
+tira();addEventListener("resize",tira);
 /* ---------- Constantes 2026 ---------- */
-var SM=315.04, UMA=117.31, TOPE=25*UMA, DPM=365/12;
+var SM=315.04, UMA=117.31, TOPE=25*UMA, DPM=30.4, D40=31;
 var M40={2026:.14438,2027:.15528,2028:.16619,2029:.17709,2030:.188};
-// Art. 167 LSS 1973: [hasta VSM, cuantía básica %, incremento anual %]
+// Art. 167 LSS 1973, comparando contra la UMA: [hasta N veces, cuantía básica %, incremento anual %]
 var T=[[1,80,.563],[1.25,77.11,.814],[1.5,58.18,1.178],[1.75,49.23,1.43],[2,42.67,1.615],[2.25,37.65,1.756],[2.5,33.68,1.868],[2.75,30.48,1.958],[3,27.83,2.03],[3.25,25.6,2.093],[3.5,23.7,2.146],[3.75,22.07,2.19],[4,20.65,2.229],[4.25,19.39,2.264],[4.5,18.29,2.294],[4.75,17.3,2.321],[5,16.41,2.345],[5.25,15.61,2.366],[5.5,14.88,2.386],[5.75,14.22,2.403],[6,13.62,2.419],[1e9,13,2.45]];
 var FE={60:.75,61:.8,62:.85,63:.9,64:.95,65:1};
 
 function pension(spd,sem,edad,hijos){
   spd=Math.min(spd,TOPE);
-  var v=spd/SM, r=T[0];
+  var v=spd/UMA, r=T[0];
   for(var i=0;i<T.length;i++){ if(v<=T[i][0]+1e-9){r=T[i];break;} }
   var exc=Math.max(0,sem-500), anos=Math.floor(exc/52), resto=exc%52;
   if(resto>=27) anos+=1; else if(resto>=13) anos+=.5;
   var cuantia=spd*r[1]/100 + spd*r[2]/100*anos;
   var d=cuantia*(1+.15+.10*(hijos||0))*1.11*(FE[Math.min(65,Math.max(60,edad))]||1);
   var m=d*DPM;
-  return Math.max(m,SM*DPM);
+  return Math.max(Math.min(m,spd*DPM),SM*DPM*1.11);
 }
 function m40Cost(salDia,meses){
   var tot=0,y=2026,mes=0;
-  for(var i=0;i<meses;i++){ var yr=Math.min(2030,2026+Math.floor(i/12)); tot+=salDia*DPM*M40[yr]; }
+  for(var i=0;i<meses;i++){ var yr=Math.min(2030,2027+Math.floor(i/12)); tot+=salDia*D40*M40[yr]; }
   return tot;
 }
 function m40Spd(base,salM40,meses){
@@ -661,7 +667,7 @@ function p73(){
   var p=pension(spd,sem,ed,cas);
   $('pOut').textContent=money(p); $('pOut2').textContent='a los '+ed+' años · '+(FE[ed]*100)+'% de la pensión completa';
   $('pAnual').textContent=money(p*12); $('pAgui').textContent=money(p);
-  $('pVsm').textContent=(Math.min(spd,TOPE)/SM).toFixed(2)+' salarios mínimos';
+  $('pVsm').textContent=(Math.min(spd,TOPE)/UMA).toFixed(1)+' UMA';
   var vals=[60,61,62,63,64,65].map(function(e){return pension(spd,sem,e,cas);}), mx=vals[5];
   $('pCols').innerHTML=vals.map(function(v,i){return '<div class="col'+(60+i===ed?' on':'')+'"><span class="col__v">'+short(v)+'</span><div class="col__b" style="height:'+(v/mx*100)+'%"></div></div>';}).join('');
 }
