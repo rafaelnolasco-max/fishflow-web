@@ -98,6 +98,15 @@ export function sendText(args: { to: string; body: string; clientId?: string | n
   )
 }
 
+/** Documento por URL pública (PDF). Solo dentro de la ventana de 24 h. */
+export function sendDocument(args: { to: string; link: string; filename: string; clientId?: string | null; sentBy?: 'bot' | 'admin' | 'system' }) {
+  const to = normalizeWaNumber(args.to)
+  return postMessage(
+    { to, type: 'document', document: { link: args.link, filename: args.filename } },
+    { to, msgType: 'document', body: `[PDF enviado: ${args.filename}]`, clientId: args.clientId, sentBy: args.sentBy }
+  )
+}
+
 /**
  * Plantilla aprobada con variables de cuerpo posicionales ({{1}}, {{2}}…).
  * Ej.: sendTemplate({ to: '5514831644', name: 'confirmacion_diagnostico',

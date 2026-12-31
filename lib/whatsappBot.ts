@@ -21,6 +21,7 @@ import { generateReviewDraft } from '@/lib/reviewDraft'
 import { sendEmail } from '@/lib/email'
 import { handleFleetInbound } from '@/lib/fleetWhatsApp'
 import { handleEnlaceInbound } from '@/lib/enlaceWhatsApp'
+import { handleLukonVentasInbound } from '@/lib/lukonVentas'
 
 // Mismo valor que FISHFLOW_CLIENT_ID de lib/supabase.ts (no se importa de ahí:
 // ese módulo crea un cliente de navegador al cargarse).
@@ -265,6 +266,8 @@ export async function handleInbound(args: {
       return
     }
     if (!text) return
+    // Prueba del vendedor de LUKON: solo quien escribió "probar lukon" (lib/lukonVentas.ts).
+    if (await handleLukonVentasInbound(waId, name, text)) return
     // Edna e Ivonne (Enlace Integral): asistente de consulta de prospectos (lib/enlaceWhatsApp.ts).
     if (await handleEnlaceInbound(waId, text)) return
     // Contactos de flotillas de LUKON: los contesta el bot de su flotilla (lib/fleetWhatsApp.ts).
