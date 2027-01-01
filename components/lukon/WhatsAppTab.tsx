@@ -125,8 +125,8 @@ export default function WhatsAppTab({ t, onToast }: { t: LukonTheme; onToast: (m
         </div>
         {linea && (
           <button disabled={ocupado} style={{ ...boton, background: linea.bot_activo ? "#E6F7EE" : "#FFF4E5", color: linea.bot_activo ? "#14713F" : "#8F4E10", borderColor: "transparent" }}
-            onClick={() => mandar({ accion: "bot_linea", activo: !linea.bot_activo }, linea.bot_activo ? "Asistente apagado: contestas tú" : "Asistente prendido")}>
-            {linea.bot_activo ? "Asistente prendido · Apagar" : "Asistente apagado · Prender"}
+            onClick={() => mandar({ accion: "bot_linea", activo: !linea.bot_activo }, linea.bot_activo ? "Don Macario apagado: contestas tú" : "Don Macario prendido")}>
+            {linea.bot_activo ? "Don Macario prendido · Apagar" : "Don Macario apagado · Prender"}
           </button>
         )}
       </div>
@@ -151,7 +151,7 @@ export default function WhatsAppTab({ t, onToast }: { t: LukonTheme; onToast: (m
                   <span style={{ fontSize: 12, color: t.mutedL, whiteSpace: "nowrap" }}>{c.ultimo ? fmtHora(c.ultimo.created_at) : ""}</span>
                 </div>
                 <div style={{ fontSize: 13, color: t.mutedL, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", marginTop: 3 }}>
-                  {c.ultimo?.direction === "outbound" ? (c.ultimo.sent_by === "bot" ? "Asistente: " : "Tú: ") : ""}{c.ultimo?.body ?? ""}
+                  {c.ultimo?.direction === "outbound" ? (c.ultimo.sent_by === "bot" ? "Don Macario: " : "Tú: ") : ""}{c.ultimo?.body ?? ""}
                 </div>
                 {c.pendiente && <span style={{ display: "inline-block", marginTop: 7, fontSize: 12, fontWeight: 700, background: c.motivo === "robo" ? t.crimson : "#0062C4", color: "#fff", padding: "3px 9px", borderRadius: 99 }}>{MOTIVO[c.motivo ?? ""] ?? "Te toca contestar"}</span>}
               </button>
@@ -168,8 +168,8 @@ export default function WhatsAppTab({ t, onToast }: { t: LukonTheme; onToast: (m
                     <div style={{ fontSize: 13, color: t.mutedL }}>{fmtWa(actual.wa_id)}</div>
                   </div>
                   <button disabled={ocupado} style={boton}
-                    onClick={() => mandar({ accion: "bot", wa: actual.wa_id, activo: actual.pausado }, actual.pausado ? "El asistente vuelve a contestar aquí" : "Ahora contestas tú")}>
-                    {actual.pausado ? "Devolver al asistente" : "Contestar yo"}
+                    onClick={() => mandar({ accion: "bot", wa: actual.wa_id, activo: actual.pausado }, actual.pausado ? "Don Macario vuelve a contestar aquí" : "Ahora contestas tú")}>
+                    {actual.pausado ? "Devolver a Don Macario" : "Contestar yo"}
                   </button>
                 </div>
                 <div style={{ padding: "10px 14px", borderBottom: `1px solid ${t.lineL}`, display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
@@ -199,7 +199,7 @@ export default function WhatsAppTab({ t, onToast }: { t: LukonTheme; onToast: (m
                     const sale = m.direction === "outbound", mal = m.status === "failed";
                     return (
                       <div key={m.id} style={{ alignSelf: sale ? "flex-end" : "flex-start", maxWidth: "84%", background: sale ? t.paper2 : "#F2F4F7", color: t.ink, borderRadius: 12, padding: "9px 12px", fontSize: 14.5, lineHeight: 1.45, border: mal ? `1.5px solid ${t.crimson}` : "1.5px solid transparent" }}>
-                        {sale && <div style={{ fontSize: 12, fontWeight: 700, color: "#0062C4", marginBottom: 2 }}>{m.sent_by === "bot" ? "Asistente" : "LUKON"}</div>}
+                        {sale && <div style={{ fontSize: 12, fontWeight: 700, color: "#0062C4", marginBottom: 2 }}>{m.sent_by === "bot" ? "Don Macario" : "LUKON"}</div>}
                         <div style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{m.body?.replace(/\*([^*\n]+)\*/g, "$1") ?? `[${m.msg_type}]`}</div>
                         <div style={{ fontSize: 12, color: mal ? t.crimson : t.mutedL, textAlign: "right", marginTop: 3 }}>{mal ? "No se entregó · " : m.status === "read" && sale ? "Leído · " : ""}{fmtHora(m.created_at)}</div>
                       </div>
@@ -210,7 +210,7 @@ export default function WhatsAppTab({ t, onToast }: { t: LukonTheme; onToast: (m
                 <div style={{ borderTop: `1px solid ${t.lineL}`, padding: 12 }}>
                   <div style={{ fontSize: 13, color: abierta ? t.mutedL : "#8F4E10", marginBottom: 8 }}>
                     {!abierta ? "Pasaron más de 24 h desde su último mensaje. Meta no deja escribirle hasta que él vuelva a hacerlo; puedes llamarle."
-                      : actual.pausado || !linea?.bot_activo ? "Contestas tú. El asistente no escribe aquí." : "Si escribes, el asistente se calla en esta plática."}
+                      : actual.pausado || !linea?.bot_activo ? "Contestas tú. Don Macario no escribe aquí." : "Si escribes, Don Macario se calla en esta plática."}
                   </div>
                   <div style={{ display: "flex", gap: 8 }}>
                     <textarea aria-label="Tu respuesta" value={texto} onChange={(e) => setTexto(e.target.value)} disabled={!abierta || ocupado} rows={2} placeholder="Escribe tu respuesta"
