@@ -10,6 +10,7 @@
  *         { accion: 'cobrar', wa, servicio, link, mensaje }  manda el link de cobro y lo recuerda
  *         { accion: 'ganado', wa }               marca al prospecto como ganado
  *         { accion: 'simular', mensajes }        solo Rafa: qué contestaría el bot, sin enviar
+ *         { accion: 'resumen', turno }           solo Rafa: ve el resumen diario sin mandarlo
  *         { accion: 'activar', waba }            solo Rafa: conecta la línea con la app de Meta
  *         { accion: 'perfil' }                   solo Rafa: foto y datos del perfil de WhatsApp
  */
@@ -18,6 +19,7 @@ import { createHmac } from 'crypto'
 import { createClient } from '@supabase/supabase-js'
 import { requireClientAccess } from '@/lib/apiAuth'
 import { sendText, WA_GRAPH_VERSION } from '@/lib/whatsapp'
+import { armarResumen } from '@/lib/lukonResumen'
 import { cleanOrder } from '@/app/api/lukon/instalaciones/validate'
 import { folioTxt } from '@/lib/installations'
 import { logEvent } from '@/lib/installationsLog'
@@ -64,7 +66,7 @@ export async function POST(req: NextRequest) {
   const auth = await requireClientAccess(LUKON_CLIENT_ID)
   if (!auth.ok) return auth.response
   const b = (await req.json().catch(() => null)) as
-    | { accion?: string; wa?: string; texto?: string; activo?: boolean; mensajes?: Turno[]; datos?: Datos; waba?: string
+    | { accion?: string; wa?: string; texto?: string; activo?: boolean; mensajes?: Turno[]; datos?: Datos; waba?: string; turno?: string
         orden?: Record<string, unknown>; mensaje?: string; servicio?: string; link?: string } | null
 
   if (b?.accion === 'simular') {
@@ -74,6 +76,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       respuesta: await pensarRespuesta({ messages, name: null, pdfEnviado: false, saludado: messages.some((x) => x.role === 'assistant'), datos: b.datos }),
     })
+  }
+  if (b?.accion === 'resumen') {
+    if (!auth.isAdmin) return falla('Solo administrador', 403)
+    return NextResponse.json(await armarResumen(b.turno === 'manana' ? 'manana' : 'tarde'))
   }
   if (b?.accion === 'activar') {
     if (!auth.isAdmin) return falla('Solo administrador', 403)

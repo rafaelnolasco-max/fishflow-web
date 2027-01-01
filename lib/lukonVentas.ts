@@ -163,7 +163,7 @@ export type Respuesta = {
   datos: Datos
 }
 
-const MOTIVOS: Record<string, string> = {
+export const MOTIVOS: Record<string, string> = {
   agendar: '✅ Listo para agendar',
   flotilla: '🚚 Flotilla',
   descuento: '💲 Pide descuento',
@@ -373,7 +373,7 @@ async function contestar(chat: Chat, name: string | null, text: string): Promise
 const ult10 = (v: string | null | undefined) => (v ?? '').replace(/\D/g, '').slice(-10)
 
 /** Busca al prospecto por teléfono (también los del formulario) o lo crea. */
-async function prospectoDe(waId: string, name: string | null): Promise<{ id: string | null; nuevo: boolean }> {
+async function prospectoDe(waId: string, name: string | null, texto: string): Promise<{ id: string | null; nuevo: boolean }> {
   const sb = db()
   const tel = ult10(waId)
   const { data, error } = await sb.from('leads').select('id, phone')
@@ -382,9 +382,12 @@ async function prospectoDe(waId: string, name: string | null): Promise<{ id: str
   if (error) console.error('[lukon-ventas] buscar prospecto', error)
   const previo = (data ?? []).find((l) => ult10(l.phone) === tel)
   if (previo) return { id: previo.id, nuevo: false }
+  // La página agrega "(vengo de <campaña>)" al mensaje de quien llega por un anuncio.
+  const campana = texto.match(/vengo de ([\w-]{3,60})/)?.[1] ?? null
   const { data: creado, error: e2 } = await sb.from('leads').insert({
     name: name || 'Sin nombre', email: `wa-${tel}@lukon.local`, phone: tel,
     problem: '[WhatsApp LUKON]', answers: {}, status: 'nuevo', source: 'lukon_whatsapp', client_id: LUKON_CLIENT_ID,
+    utm_campaign: campana, utm_source: campana ? 'facebook' : null,
   }).select('id').single()
   if (e2) console.error('[lukon-ventas] crear prospecto', e2)
   return { id: creado?.id ?? null, nuevo: true }
@@ -431,7 +434,7 @@ export async function handleLukonLineaInbound(a: {
     if (error) console.error('[lukon-ventas] abrir plática', error)
 
     if (nueva?.length) {
-      const p = await prospectoDe(a.waId, a.name)
+      const p = await prospectoDe(a.waId, a.name, a.text)
       await sb.from('lukon_ventas_chats').update({ lead_id: p.id }).eq('wa_id', a.waId).eq('phone_number_id', a.phoneId)
       await notifySlack('lukon', {
         text: `${p.nuevo ? 'Nuevo prospecto por WhatsApp' : 'Un prospecto de la página escribió por WhatsApp'} — ${slackEscape(a.name || `+${a.waId}`)}`,

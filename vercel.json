@@ -37,6 +37,10 @@
       "schedule": "*/5 * * * *"
     },
     {
+      "path": "/api/cron/lukon-resumen/",
+      "schedule": "50 0,14 * * *"
+    },
+    {
       "path": "/api/cron/lukon-unidades/",
       "schedule": "20 * * * *"
     },
