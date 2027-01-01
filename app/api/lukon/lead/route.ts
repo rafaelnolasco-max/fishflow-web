@@ -32,7 +32,8 @@ const LUKON_CLIENT_ID = '1aa4a82b-e524-40f4-808e-c02e87e82427'
 /** Quién recibe el aviso. Por ahora solo Alejandro (decisión de Rafa, 5-nov-2026). */
 const LUKON_NOTIFY_TO = (process.env.LUKON_NOTIFY_TO || 'aalmarazmo@lukon.com.mx')
   .split(',').map((s) => s.trim()).filter(Boolean)
-const LUKON_WA = '525513285555'
+// Línea de ventas (Don Macario). Soporte a clientes sigue en el 55 1328 5555.
+const LUKON_WA = '525521766422'
 const PANEL_URL = 'https://www.fishflow.mx/app/lukon/?tab=prospectos'
 
 const DUP_DIAS = 30
