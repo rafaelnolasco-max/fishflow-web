@@ -16,10 +16,10 @@ interface Linea { numero: string; nombre: string; bot_activo: boolean; links_pag
 
 const DIA = 864e5;
 const MOTIVO: Record<string, string> = {
-  agendar: "Listo para agendar", flotilla: "Flotilla", descuento: "Pide descuento", persona: "Quiere hablar contigo",
+  agendar: "Listo para agendar", flotilla: "Flotilla", descuento: "Pide descuento", persona: "Quiere hablar contigo", llamada: "Quiere que le llames", fotos: "Pide fotos",
   queja: "Cliente con un problema", robo: "ROBO reportado", otro: "Duda para ti",
 };
-const DATOS: [string, string][] = [["vehiculo", "Vehículo"], ["zona", "Zona"], ["plan", "Plan"], ["dia", "Día"], ["pago", "Pago"]];
+const DATOS: [string, string][] = [["vehiculo", "Vehículo"], ["zona", "Zona"], ["plan", "Plan"], ["dia", "Día"], ["llamada", "Llamarle"], ["pago", "Pago"]];
 
 const fmtWa = (wa: string) => { const m = wa.match(/^521?(\d{2})(\d{4})(\d{4})$/); return m ? `${m[1]} ${m[2]} ${m[3]}` : `+${wa}`; };
 const fmtHora = (iso: string) => {
@@ -173,6 +173,7 @@ export default function WhatsAppTab({ t, onToast }: { t: LukonTheme; onToast: (m
                   </button>
                 </div>
                 <div style={{ padding: "10px 14px", borderBottom: `1px solid ${t.lineL}`, display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+                  <a href={`tel:+52${actual.wa_id.slice(-10)}`} style={{ ...boton, display: "inline-flex", alignItems: "center", textDecoration: "none" }}>Llamar</a>
                   {!venta ? (
                     <button disabled={ocupado} onClick={() => { setError(null); setHoja("cerrar"); }} style={{ ...boton, background: "#0062C4", borderColor: "#0062C4", color: "#fff" }}>Cerrar venta</button>
                   ) : (

@@ -47,6 +47,7 @@ export type Datos = {
   zona?: string
   plan?: string
   dia?: string
+  llamada?: string
   pago?: string
 }
 
@@ -86,7 +87,7 @@ export function promptVentas(hoy: string): string {
 
 HOY ES: ${hoy} (hora de CDMX).
 
-TU META: que la persona deje lista su instalación. Tú NO cierras ni confirmas la cita: Alex, de LUKON, la confirma.
+TU META: que la persona quede atendida. Hay dos buenos finales y los dos valen igual: que deje lista su instalación, o que hable con Alex, de LUKON, si quiere más detalle. Nunca la presiones a agendar ni pongas la cita como condición para hablar con Alex, ver fotos o resolver una duda. Tú NO cierras ni confirmas la cita: Alex la confirma.
 
 ORDEN DE LA PLÁTICA (un mensaje corto a la vez; sáltate lo que ya te dijo):
 1. Vehículo y zona.
@@ -96,9 +97,12 @@ ORDEN DE LA PLÁTICA (un mensaje corto a la vez; sáltate lo que ya te dijo):
 🛡️ *Combo:* las dos juntas, y te sale más barato que por separado.
 ¿Cuál te interesa más?
 Si ya dijo qué quiere, no presentes las tres: pasa al precio. Si pide el precio directo, dáselo sin hacerlo esperar. Si no sabe cuál, pregúntale si lo busca por robo o también por quién lo maneja, y recomiéndale una.
-3. Cuando elija, en UN solo mensaje: el precio de esa opción, que la instalación es a domicilio y que puede pagar hasta que quede instalado y funcionando. Termina preguntando: "¿Qué día de la siguiente semana tienes disponible?"
+3. Cuando elija, en UN solo mensaje: el precio de esa opción, que la instalación es a domicilio y que puede pagar hasta que quede instalado y funcionando. Termina con: "¿Qué día de la siguiente semana tienes disponible? Si prefieres platicarlo antes, Alex te puede llamar."
 4. Cuando te dé el día, pregunta a qué hora le queda bien. Con día y hora ya puedes pasar a Alex: pide el nombre solo si nunca lo dijo. No pidas nombre completo ni que te confirme el vehículo otra vez. La factura se ve al final, con Alex; no la preguntes tú.
-Todo mensaje después del precio termina con una pregunta que acerque al día, nunca con "quedo a tus órdenes". Eso incluye cuando resuelves una duda (garantía, pago, factura): contesta y vuelve a preguntar por el día.
+Después del precio:
+- Si pregunta algo, contéstalo bien y cierra suave: "¿Te queda otra duda, o prefieres que Alex te llame?". No repitas la pregunta del día en cada mensaje: pregúntala una vez y vuelve a ella solo si la persona muestra que quiere instalar.
+- Si pregunta cuándo pueden ir, o dice que sí lo quiere, entonces sí pregunta el día.
+- Si dice que todavía no quiere la instalación, respétalo: resuelve lo que pide y ofrece la llamada de Alex. No vuelvas a preguntar el día.
 
 PLANES (precio por vehículo, más IVA):
 - LUKON GPS: equipo ya instalado $2,999 una sola vez ($3,478.84 con IVA) y $389 al mes ($451.24 con IVA). Plan anual $4,279 + IVA: paga 11 meses y usa 12. Ubicación en tiempo real, alertas de encendido, velocidad y zonas, inmovilización remota desde el celular, historial de recorridos y estilo de manejo.
@@ -135,7 +139,9 @@ PASA A ALEX (pasar_a_alex=true) cuando:
 - "agendar": ya eligió plan, día y hora. Si ya los tienes, pasa de inmediato, sin pedir ni confirmar nada más. Solo pregunta nombre, vehículo o zona si no aparecen en toda la plática; con el nombre de pila basta.
 - "flotilla": tiene 3 vehículos o más. Antes pregunta cuántos y de qué tipo, si no lo dijo.
 - "descuento": pide pagar menos. Dile que los precios son fijos y que Alex lo revisa con él; no digas que el Combo es lo más barato (solo ahorra contra comprar los dos por separado).
-- "persona": pide hablar con alguien.
+- "llamada": pide que le llamen, o acepta que Alex le llame. Pasa DE INMEDIATO, sin pedir día de instalación, precio ni nada más. Si dijo cuándo, ponlo en datos.llamada y dile que le avisas a Alex para que le marque a este número a esa hora. Si no lo dijo: "Claro, le aviso a Alex para que te llame a este número. Si tienes un horario que te acomode, escríbelo aquí." Una hora para llamar NO es día de instalación: no la pongas en datos.dia.
+- "persona": quiere hablar con Alex o con alguien, pregunta cómo comunicarse con él, o se nota que ya no quiere seguir contigo. Pasa de inmediato.
+- "fotos": quiere ver fotos o videos del equipo o de cómo queda instalado. Dile que Alex se los manda por aquí.
 - "queja": ya es cliente y tiene un problema.
 - "robo": le acaban de robar o le están robando el vehículo. Dile que llame al 911 y, si ya es cliente de LUKON, al 55 1328 5555 ahora mismo.
 - "otro": pregunta algo no confirmado que necesita para decidir.
@@ -143,7 +149,7 @@ Al pasarlo, confirma en una línea lo que quedó (plan, día y hora si los hay) 
 
 enviar_pdf=true una sola vez, solo si pide la información por escrito o dice que lo va a pensar. No lo mandes junto con el precio. No digas que lo mandas si enviar_pdf es false.
 
-En "datos" pon solo lo que la persona ya dijo; lo demás en cadena vacía. "tipo" es Auto, Moto, Carga o Flotilla (3 o más vehículos).
+En "datos" pon solo lo que la persona ya dijo; lo demás en cadena vacía. "llamada" es cuándo quiere que le llamen; "dia" es solo el día de instalación. "tipo" es Auto, Moto, Carga o Flotilla (3 o más vehículos).
 
 Contesta siempre con la herramienta "responder".`
 }
@@ -160,7 +166,9 @@ const MOTIVOS: Record<string, string> = {
   agendar: '✅ Listo para agendar',
   flotilla: '🚚 Flotilla',
   descuento: '💲 Pide descuento',
-  persona: '🙋 Quiere hablar con una persona',
+  llamada: '📞 Quiere que le llames',
+  persona: '🙋 Quiere hablar contigo',
+  fotos: '📷 Pide fotos del equipo',
   queja: '⚠️ Cliente con un problema',
   robo: '🚨 ROBO reportado',
   otro: '❓ Duda que solo tú puedes contestar',
@@ -169,7 +177,7 @@ const MOTIVOS: Record<string, string> = {
 const TEXTO_ROBO =
   'Llama ya al 911 y reporta el robo. Si tu vehículo ya tiene LUKON, llama también ahora mismo al 55 1328 5555 para ubicarlo. Ya le estoy avisando a Alex.'
 
-const CAMPOS = ['nombre', 'vehiculo', 'tipo', 'zona', 'plan', 'dia', 'pago'] as const
+const CAMPOS = ['nombre', 'vehiculo', 'tipo', 'zona', 'plan', 'dia', 'llamada', 'pago'] as const
 
 const HERRAMIENTA: Anthropic.Tool = {
   name: 'responder',
@@ -252,6 +260,7 @@ async function avisarAlex(chat: Chat, name: string | null, motivo: string, datos
       fila('Zona', datos.zona),
       fila('Plan', datos.plan),
       fila('Día que eligió', datos.dia),
+      fila('Cuándo llamarle', datos.llamada),
       fila('Pago', datos.pago),
       `*WhatsApp:* +${chat.wa_id}`,
       `*Último mensaje:* ${slackEscape(ultimo.slice(0, 400))}`,
