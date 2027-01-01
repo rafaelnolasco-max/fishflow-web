@@ -11,6 +11,7 @@
  *         { accion: 'ganado', wa }               marca al prospecto como ganado
  *         { accion: 'simular', mensajes }        solo Rafa: qué contestaría el bot, sin enviar
  *         { accion: 'activar', waba }            solo Rafa: conecta la línea con la app de Meta
+ *         { accion: 'perfil' }                   solo Rafa: foto y datos del perfil de WhatsApp
  */
 import { NextRequest, NextResponse } from 'next/server'
 import { createHmac } from 'crypto'
@@ -77,6 +78,11 @@ export async function POST(req: NextRequest) {
   if (b?.accion === 'activar') {
     if (!auth.isAdmin) return falla('Solo administrador', 403)
     return activar(String(b.waba ?? '').replace(/\D/g, ''))
+  }
+
+  if (b?.accion === 'perfil') {
+    if (!auth.isAdmin) return falla('Solo administrador', 403)
+    return perfil()
   }
 
   const linea = await lineaLukon()
@@ -209,4 +215,41 @@ async function activar(waba: string) {
   if (error) return NextResponse.json({ paso: 'guardar', error: error.message }, { status: 500 })
   const fin = await meta(`${num.id}?fields=${campos}`)
   return NextResponse.json({ ok: true, registro, numero: fin.data })
+}
+
+/** Foto (public/clients/lukon/whatsapp-perfil.jpg) y datos que ve el cliente en WhatsApp. */
+async function perfil() {
+  const token = process.env.WHATSAPP_TOKEN
+  const linea = await lineaLukon()
+  if (!token || !linea) return falla('La línea todavía no está conectada', 409)
+  const graph = `https://graph.facebook.com/${WA_GRAPH_VERSION}`
+  const leer = async (r: Response) => ({ ok: r.ok, j: await r.json().catch(() => null) })
+  const corte = () => AbortSignal.timeout(20_000)
+
+  const foto = await fetch('https://www.fishflow.mx/clients/lukon/whatsapp-perfil.jpg', { cache: 'no-store', signal: corte() })
+  if (!foto.ok) return falla('No se encontró la foto', 500)
+  const bytes = await foto.arrayBuffer()
+  // La foto se sube a la app "FishFlow Mensajeria" y Meta regresa un identificador.
+  const q = new URLSearchParams({ file_length: String(bytes.byteLength), file_type: 'image/jpeg', file_name: 'lukon.jpg' })
+  const sesion = await leer(await fetch(`${graph}/1077299065281903/uploads?${q}`, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, signal: corte() }))
+  if (!sesion.ok || !sesion.j?.id) return NextResponse.json({ paso: 'sesión', error: sesion.j }, { status: 502 })
+  const subida = await leer(await fetch(`${graph}/${sesion.j.id}`, { method: 'POST', headers: { Authorization: `OAuth ${token}`, file_offset: '0' }, body: bytes, signal: corte() }))
+  if (!subida.ok || !subida.j?.h) return NextResponse.json({ paso: 'foto', error: subida.j }, { status: 502 })
+
+  const ruta = `${graph}/${linea.phone_number_id}/whatsapp_business_profile`
+  const cambio = await leer(await fetch(ruta, {
+    method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, signal: corte(),
+    body: JSON.stringify({
+      messaging_product: 'whatsapp',
+      profile_picture_handle: subida.j.h,
+      about: 'Siempre Inteligente. Siempre Seguro.',
+      description: 'GPS y dashcam con inteligencia artificial para tu auto, moto, camioneta o flotilla. Instalación a domicilio en CDMX y área metropolitana.',
+      email: 'servicioalcliente@lukon.com.mx',
+      websites: ['https://gpslukon.com/'],
+      vertical: 'AUTO',
+    }),
+  }))
+  if (!cambio.ok) return NextResponse.json({ paso: 'perfil', error: cambio.j }, { status: 502 })
+  const fin = await leer(await fetch(`${ruta}?fields=about,description,email,websites,vertical,profile_picture_url`, { headers: { Authorization: `Bearer ${token}` }, signal: corte() }))
+  return NextResponse.json({ ok: true, perfil: fin.j?.data?.[0] ?? null })
 }
