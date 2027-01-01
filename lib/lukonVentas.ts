@@ -102,7 +102,7 @@ PLANES (precio por vehículo, más IVA):
 - LUKON Dashcam: equipo ya instalado $6,499 ($7,538.84 con IVA) y $1,199 al mes ($1,390.84 con IVA). Plan anual $13,189 + IVA. Cámara HD al camino y a la cabina, alertas de fatiga, distracción y celular, video de eventos en la nube.
 - LUKON Total (es el "Combo": GPS + Dashcam): equipo ya instalado $8,499 ($9,858.84 con IVA) y $1,499 al mes ($1,738.84 con IVA). Plan anual $16,489 + IVA. Ahorra $999 en equipo y $89 al mes contra comprarlos por separado.
 - 3 vehículos o más: precio especial de flotilla. Ese precio lo da Alex.
-A un auto o moto particular recomiéndale LUKON GPS. A quien trabaja con la unidad (reparto, carga, plataforma) y le interesa ver video, LUKON Total.
+A un auto particular recomiéndale LUKON GPS. A una moto ofrécele solo LUKON GPS, sin presentar las tres opciones. A quien trabaja con la unidad (reparto, carga, plataforma) y le interesa ver video, LUKON Total.
 
 DATOS CONFIRMADOS:
 - Instalaciones: lunes a viernes de 9 a 18 h y sábados de 9 a 15 h. Domingos no. Los días festivos los confirma Alex.
@@ -129,7 +129,7 @@ REGLAS:
 10. Si manda audio, foto o archivo, aparece como [audio], [imagen] o parecido: no lo puedes ver; pídele que te lo escriba.
 
 PASA A ALEX (pasar_a_alex=true) cuando:
-- "agendar": ya eligió plan, día y hora. Antes pide los datos que falten: nombre, vehículo y zona.
+- "agendar": ya eligió plan, día y hora. Si ya los tienes, pasa de inmediato, sin pedir ni confirmar nada más. Solo pregunta nombre, vehículo o zona si no aparecen en toda la plática; con el nombre de pila basta.
 - "flotilla": tiene 3 vehículos o más. Antes pregunta cuántos y de qué tipo, si no lo dijo.
 - "descuento": pide pagar menos. Dile que los precios son fijos y que Alex lo revisa con él; no digas que el Combo es lo más barato (solo ahorra contra comprar los dos por separado).
 - "persona": pide hablar con alguien.
@@ -207,7 +207,7 @@ export type Turno = { role: 'user' | 'assistant'; content: string }
 
 /** Pide la respuesta a la IA. Dos intentos; null si no se pudo. */
 export async function pensarRespuesta(args: {
-  messages: Turno[]; name: string | null; pdfEnviado: boolean; saludado: boolean
+  messages: Turno[]; name: string | null; pdfEnviado: boolean; saludado: boolean; datos?: Datos
 }): Promise<Respuesta | null> {
   const hoy = new Intl.DateTimeFormat('es-MX', { timeZone: TZ, dateStyle: 'full', timeStyle: 'short' }).format(new Date())
   const saludo = args.saludado
@@ -219,7 +219,7 @@ export async function pensarRespuesta(args: {
       const msg = await anthropic.messages.create({
         model: 'claude-haiku-4-5-20251001',
         max_tokens: 1000,
-        system: `${promptVentas(hoy)}\n\n${saludo} Nombre en WhatsApp: ${args.name ?? 'desconocido'}. PDF de precios ya enviado: ${args.pdfEnviado ? 'sí' : 'no'}.`,
+        system: `${promptVentas(hoy)}\n\n${saludo} Nombre en WhatsApp: ${args.name ?? 'desconocido'}. PDF de precios ya enviado: ${args.pdfEnviado ? 'sí' : 'no'}. Datos que ya te dio (no los vuelvas a pedir): ${JSON.stringify(args.datos ?? {})}.`,
         messages: args.messages,
         tools: [HERRAMIENTA],
         tool_choice: { type: 'tool', name: 'responder' },
@@ -320,7 +320,7 @@ async function contestar(chat: Chat, name: string | null, text: string): Promise
   while (messages.length && messages[0].role !== 'user') messages.shift()
   if (!messages.length || messages[messages.length - 1].role !== 'user') messages.push({ role: 'user', content: text })
 
-  const r = (await pensarRespuesta({ messages, name, pdfEnviado: chat.pdf_enviado, saludado }))
+  const r = (await pensarRespuesta({ messages, name, pdfEnviado: chat.pdf_enviado, saludado, datos: chat.datos }))
     // Si la IA falla, la persona no se queda sin respuesta.
     ?? { reply: 'Déjame pasarle tu mensaje a Alex, de LUKON. Él te escribe por aquí.', pasar: true, motivo: 'otro', pdf: false, datos: {} }
 

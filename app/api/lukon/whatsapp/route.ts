@@ -14,7 +14,7 @@ import { createHmac } from 'crypto'
 import { createClient } from '@supabase/supabase-js'
 import { requireClientAccess } from '@/lib/apiAuth'
 import { sendText, WA_GRAPH_VERSION } from '@/lib/whatsapp'
-import { LUKON_CLIENT_ID, pensarRespuesta, type Turno } from '@/lib/lukonVentas'
+import { LUKON_CLIENT_ID, pensarRespuesta, type Datos, type Turno } from '@/lib/lukonVentas'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -55,14 +55,14 @@ export async function POST(req: NextRequest) {
   const auth = await requireClientAccess(LUKON_CLIENT_ID)
   if (!auth.ok) return auth.response
   const b = (await req.json().catch(() => null)) as
-    | { accion?: string; wa?: string; texto?: string; activo?: boolean; mensajes?: Turno[]; waba?: string } | null
+    | { accion?: string; wa?: string; texto?: string; activo?: boolean; mensajes?: Turno[]; datos?: Datos; waba?: string } | null
 
   if (b?.accion === 'simular') {
     if (!auth.isAdmin) return falla('Solo administrador', 403)
     const messages = (b.mensajes ?? []).filter((x) => (x?.role === 'user' || x?.role === 'assistant') && typeof x.content === 'string').slice(-40)
     if (!messages.length) return falla('Faltan mensajes')
     return NextResponse.json({
-      respuesta: await pensarRespuesta({ messages, name: null, pdfEnviado: false, saludado: messages.some((x) => x.role === 'assistant') }),
+      respuesta: await pensarRespuesta({ messages, name: null, pdfEnviado: false, saludado: messages.some((x) => x.role === 'assistant'), datos: b.datos }),
     })
   }
   if (b?.accion === 'activar') {
