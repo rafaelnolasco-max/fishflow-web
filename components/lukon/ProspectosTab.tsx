@@ -1,7 +1,7 @@
 "use client";
 
 // ─── LUKON · Prospectos de la landing ─────────────────────────────────────────
-// Lee `leads` (client_id de LUKON, source 'lukon_landing'). RLS ya limita a los
+// Lee `leads` (client_id de LUKON, sources 'lukon_landing' y 'lukon_whatsapp'). RLS ya limita a los
 // prospectos del cliente; el filtro explícito es defensa en profundidad.
 // Los registra /api/lukon/lead (formulario "Toma el control" de la landing).
 
@@ -22,7 +22,8 @@ interface Lead {
   problem: string | null;
   status: string | null;
   notes: string | null;
-  answers: { vehiculo?: string; unidades?: string | null; plan?: string | null; cp?: string | null } | null;
+  source: string | null;
+  answers: { vehiculo?: string; unidades?: string | null; plan?: string | null; cp?: string | null; modelo?: string; zona?: string; dia?: string } | null;
   utm_source: string | null;
   utm_campaign: string | null;
   utm_content: string | null;
@@ -84,9 +85,9 @@ export default function ProspectosTab({ t, onToast }: { t: LukonTheme; onToast: 
     setCargando(true);
     const { data, error } = await supabase
       .from("leads")
-      .select("id,name,email,phone,problem,status,notes,answers,utm_source,utm_campaign,utm_content,created_at")
+      .select("id,name,email,phone,problem,status,notes,source,answers,utm_source,utm_campaign,utm_content,created_at")
       .eq("client_id", LUKON_CLIENT_ID)
-      .eq("source", "lukon_landing")
+      .in("source", ["lukon_landing", "lukon_whatsapp"])
       .order("created_at", { ascending: false })
       .limit(1000);
     if (error) toast.current("No se pudieron cargar los prospectos", false);
@@ -121,7 +122,7 @@ export default function ProspectosTab({ t, onToast }: { t: LukonTheme; onToast: 
     const nuevos = leads.filter((l) => (l.status || "nuevo") === "nuevo").length;
     const ganados = leads.filter((l) => l.status === "ganado").length;
     return [
-      { label: "Prospectos", valor: leads.length, sub: "desde la página" },
+      { label: "Prospectos", valor: leads.length, sub: "página y WhatsApp" },
       { label: "Últimos 7 días", valor: semana, sub: "nuevos esta semana" },
       { label: "Sin contactar", valor: nuevos, sub: "en estatus Nuevo", alerta: nuevos > 0 },
       { label: "Flotillas", valor: flot, sub: `${ganados} ganado${ganados === 1 ? "" : "s"} en total` },
@@ -203,12 +204,13 @@ export default function ProspectosTab({ t, onToast }: { t: LukonTheme; onToast: 
                 </div>
 
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,150px),1fr))", gap: "8px 16px", margin: "14px 0", fontSize: 14 }}>
-                  <Dato t={t} k="Quiere proteger" v={d.vehiculo} />
+                  <Dato t={t} k="Quiere proteger" v={l.answers?.modelo ? `${d.vehiculo === "—" ? "" : d.vehiculo + " · "}${l.answers.modelo}` : d.vehiculo} />
                   <Dato t={t} k="Paquete" v={d.plan || "—"} />
                   <Dato t={t} k="WhatsApp" v={l.phone || "—"} />
                   <Dato t={t} k="Correo" v={mail || "—"} />
-                  <Dato t={t} k="C.P." v={d.cp || "—"} />
-                  <Dato t={t} k="Campaña" v={l.utm_campaign ? `${l.utm_campaign}${l.utm_content ? " · " + l.utm_content : ""}` : "Orgánico"} />
+                  <Dato t={t} k={d.cp ? "C.P." : "Zona"} v={d.cp || l.answers?.zona || "—"} />
+                  {l.answers?.dia && <Dato t={t} k="Día que eligió" v={l.answers.dia} />}
+                  <Dato t={t} k="Campaña" v={l.utm_campaign ? `${l.utm_campaign}${l.utm_content ? " · " + l.utm_content : ""}` : l.source === "lukon_whatsapp" ? "WhatsApp directo" : "Orgánico"} />
                 </div>
 
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>

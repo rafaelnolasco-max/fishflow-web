@@ -10,6 +10,7 @@
 // La IA no ve la tabla ni escribe SQL: solo llama las consultas fijas de abajo, siempre
 // amarradas al client_id de Enlace (lo pone el servidor, nunca el modelo).
 
+import { FISHFLOW_PHONE_ID } from "@/lib/whatsappLineas";
 import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@supabase/supabase-js";
 import { sendTemplate, sendText, templateAlreadySent } from "@/lib/whatsapp";
@@ -246,7 +247,7 @@ type ChatMsg = { role: "user" | "assistant"; content: string };
 
 async function history(waId: string): Promise<ChatMsg[]> {
   const { data } = await db().from("whatsapp_messages")
-    .select("direction, body, template_name").like("contact_wa_id", `%${last10(waId)}`)
+    .select("direction, body, template_name").eq("phone_number_id", FISHFLOW_PHONE_ID).like("contact_wa_id", `%${last10(waId)}`)
     .gte("created_at", new Date(Date.now() - 864e5).toISOString())
     .order("created_at", { ascending: false }).limit(12);
   const msgs: ChatMsg[] = (data ?? []).reverse().filter(m => m.body && !m.template_name)

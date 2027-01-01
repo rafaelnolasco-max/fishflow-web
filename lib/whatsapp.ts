@@ -41,10 +41,10 @@ type SendResult =
 
 async function postMessage(
   payload: Record<string, unknown>,
-  log: { to: string; msgType: string; body?: string; templateName?: string; clientId?: string | null; ref?: string | null; sentBy?: 'bot' | 'admin' | 'system' }
+  log: { to: string; msgType: string; body?: string; templateName?: string; clientId?: string | null; ref?: string | null; sentBy?: 'bot' | 'admin' | 'system'; from?: string }
 ): Promise<SendResult> {
   const token = process.env.WHATSAPP_TOKEN
-  const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID
+  const phoneNumberId = log.from ?? process.env.WHATSAPP_PHONE_NUMBER_ID
   if (!token || !phoneNumberId) {
     console.error('[whatsapp] faltan WHATSAPP_TOKEN o WHATSAPP_PHONE_NUMBER_ID')
     return { ok: false, error: 'missing_env' }
@@ -90,20 +90,20 @@ async function postMessage(
 }
 
 /** Texto libre. Solo funciona dentro de la ventana de 24 h. */
-export function sendText(args: { to: string; body: string; clientId?: string | null; sentBy?: 'bot' | 'admin' | 'system' }) {
+export function sendText(args: { to: string; body: string; clientId?: string | null; sentBy?: 'bot' | 'admin' | 'system'; /** phone_number_id de otra línea (por defecto, FishFlow). */ from?: string }) {
   const to = normalizeWaNumber(args.to)
   return postMessage(
     { to, type: 'text', text: { body: args.body, preview_url: true } },
-    { to, msgType: 'text', body: args.body, clientId: args.clientId, sentBy: args.sentBy }
+    { to, msgType: 'text', body: args.body, clientId: args.clientId, sentBy: args.sentBy, from: args.from }
   )
 }
 
 /** Documento por URL pública (PDF). Solo dentro de la ventana de 24 h. */
-export function sendDocument(args: { to: string; link: string; filename: string; clientId?: string | null; sentBy?: 'bot' | 'admin' | 'system' }) {
+export function sendDocument(args: { to: string; link: string; filename: string; clientId?: string | null; sentBy?: 'bot' | 'admin' | 'system'; from?: string }) {
   const to = normalizeWaNumber(args.to)
   return postMessage(
     { to, type: 'document', document: { link: args.link, filename: args.filename } },
-    { to, msgType: 'document', body: `[PDF enviado: ${args.filename}]`, clientId: args.clientId, sentBy: args.sentBy }
+    { to, msgType: 'document', body: `[PDF enviado: ${args.filename}]`, clientId: args.clientId, sentBy: args.sentBy, from: args.from }
   )
 }
 

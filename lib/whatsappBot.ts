@@ -14,6 +14,7 @@
  *     al cliente que Rafa le escribe. En horario no contesta: solo el correo
  *     de aviso que ya manda el webhook.
  */
+import { FISHFLOW_PHONE_ID } from '@/lib/whatsappLineas'
 import { createClient } from '@supabase/supabase-js'
 import Anthropic from '@anthropic-ai/sdk'
 import { sendText } from '@/lib/whatsapp'
@@ -141,6 +142,7 @@ async function assistant(waId: string, name: string | null, text: string) {
     .from('whatsapp_messages')
     .select('direction, body, created_at')
     .eq('contact_wa_id', waId)
+    .eq('phone_number_id', FISHFLOW_PHONE_ID)
     .order('created_at', { ascending: false })
     .limit(12)
   const turns = (hist ?? []).reverse()

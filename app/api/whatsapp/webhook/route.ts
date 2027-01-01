@@ -20,7 +20,8 @@ import { notifySlack, slackEscape } from '@/lib/slack'
 import { handleInbound, isReviewContact } from '@/lib/whatsappBot'
 import { isFleetContact } from '@/lib/fleetWhatsApp'
 import { isEnlaceContact } from '@/lib/enlaceWhatsApp'
-import { isLukonVentas } from '@/lib/lukonVentas'
+import { isLukonVentas, handleLukonLineaInbound, LUKON_CLIENT_ID } from '@/lib/lukonVentas'
+import { FISHFLOW_PHONE_ID } from '@/lib/whatsappLineas'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -151,6 +152,13 @@ export async function POST(req: NextRequest) {
       if (change.field !== 'messages' || !change.value) continue
       const value = change.value
       const phoneNumberId = value.metadata?.phone_number_id ?? 'desconocido'
+      // Líneas de clientes (public.whatsapp_lineas). null = línea de FishFlow.
+      let linea: { client_id: string } | null = null
+      if (phoneNumberId !== FISHFLOW_PHONE_ID && value.messages?.length) {
+        const { data, error } = await db.from('whatsapp_lineas').select('client_id').eq('phone_number_id', phoneNumberId).maybeSingle()
+        if (error) console.error('[wa-webhook] línea:', error)
+        linea = data
+      }
 
       // Mensajes entrantes
       for (const m of value.messages ?? []) {
@@ -159,6 +167,7 @@ export async function POST(req: NextRequest) {
         const { data: inserted, error } = await db.from('whatsapp_messages').upsert(
           {
             phone_number_id: phoneNumberId,
+            client_id: linea?.client_id ?? null,
             wa_message_id: m.id,
             direction: 'inbound',
             contact_wa_id: m.from,
@@ -178,6 +187,16 @@ export async function POST(req: NextRequest) {
         // Reintento de Meta (ya lo teníamos): ni correo ni bot otra vez.
         if (!inserted?.length) continue
 
+        // Otra línea: la atiende su propio bot y nunca los de FishFlow.
+        if (phoneNumberId !== FISHFLOW_PHONE_ID) {
+          if (linea?.client_id === LUKON_CLIENT_ID) {
+            after(() => handleLukonLineaInbound({
+              phoneId: phoneNumberId, waId: m.from, name: contact?.profile?.name ?? null, text: body, msgType: m.type,
+            }))
+          }
+          continue
+        }
+
         // Reseñas / asistente IA, después de responderle 200 a Meta.
         after(() =>
           handleInbound({
@@ -195,6 +214,7 @@ export async function POST(req: NextRequest) {
         const { data: previo } = await db
           .from('whatsapp_messages')
           .select('created_at')
+          .eq('phone_number_id', FISHFLOW_PHONE_ID)
           .eq('contact_wa_id', m.from)
           .eq('direction', 'inbound')
           .neq('wa_message_id', m.id)

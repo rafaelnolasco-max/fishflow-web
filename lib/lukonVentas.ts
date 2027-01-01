@@ -5,13 +5,13 @@
  * plática a Alex (#cli-lukon). NO cierra: no confirma horarios, no da
  * descuentos y no promete lo que Alex no ha confirmado.
  *
- * MODO PRUEBA (31-dic-2026): corre en la línea de FishFlow y solo se activa
- * para quien escribe la frase clave "probar lukon". Nadie más lo ve. No crea
- * prospectos en el panel; el aviso a Slack sale marcado como PRUEBA.
- *   probar lukon → empieza · reiniciar → desde cero · salir → termina
- *
- * Cuando exista la línea de ventas de LUKON, el webhook debe mandar aquí todo
- * lo que llegue a ese phone_number_id y responder desde ese mismo número.
+ * Dos entradas:
+ *  - LÍNEA DE LUKON (handleLukonLineaInbound): todo lo que llega a un número de
+ *    public.whatsapp_lineas de este cliente. Crea el prospecto en `leads`
+ *    (source 'lukon_whatsapp') y avisa en Slack. Alex lee y contesta en
+ *    /app/lukon?tab=whatsapp; cuando él escribe, el bot se calla.
+ *  - PRUEBA en la línea de FishFlow (handleLukonVentasInbound): solo para quien
+ *    escribe "probar lukon". No crea prospectos. "reiniciar" / "salir".
  *
  * Los precios son los de fishflow-clients/lukon/index.html (LUKON_CONFIG) y de
  * public/clients/lukon/LUKON-Precios.pdf. Si cambian, se cambian en los tres.
@@ -20,9 +20,11 @@ import { createClient } from '@supabase/supabase-js'
 import Anthropic from '@anthropic-ai/sdk'
 import { sendText, sendDocument } from '@/lib/whatsapp'
 import { notifySlack, slackEscape } from '@/lib/slack'
+import { FISHFLOW_PHONE_ID } from '@/lib/whatsappLineas'
 
-const LUKON_CLIENT_ID = '1aa4a82b-e524-40f4-808e-c02e87e82427'
+export const LUKON_CLIENT_ID = '1aa4a82b-e524-40f4-808e-c02e87e82427'
 const PDF_URL = 'https://www.fishflow.mx/clients/lukon/LUKON-Precios.pdf'
+const PANEL_URL = 'https://www.fishflow.mx/app/lukon/?tab=whatsapp'
 const TZ = 'America/Mexico_City'
 /** Tope de respuestas por plática: evita ciclos con otro bot. */
 const MAX_RESPUESTAS = 40
@@ -39,6 +41,7 @@ function db() {
 export type Datos = {
   nombre?: string
   vehiculo?: string
+  tipo?: string
   zona?: string
   plan?: string
   dia?: string
@@ -53,6 +56,10 @@ type Chat = {
   pdf_enviado: boolean
   datos: Datos
   iniciado_at: string
+  phone_number_id: string
+  nombre: string | null
+  lead_id: string | null
+  avisado_at: string | null
 }
 
 const norm = (s: string) =>
@@ -67,7 +74,7 @@ const SALUDO =
 export async function isLukonVentas(waId: string, text: string | null): Promise<boolean> {
   if (text && esInicio(text)) return true
   const { data } = await db()
-    .from('lukon_ventas_chats').select('activo').eq('wa_id', waId).maybeSingle()
+    .from('lukon_ventas_chats').select('activo').eq('wa_id', waId).eq('phone_number_id', FISHFLOW_PHONE_ID).maybeSingle()
   return data?.activo === true
 }
 
@@ -131,10 +138,9 @@ Al pasarlo, dile en una línea que Alex le escribe por aquí. No prometas en cu�
 
 enviar_pdf=true una sola vez, solo si pide la información por escrito o dice que lo va a pensar. No lo mandes junto con el precio. No digas que lo mandas si enviar_pdf es false.
 
-En "datos" pon solo lo que la persona ya dijo; lo demás en cadena vacía.
+En "datos" pon solo lo que la persona ya dijo; lo demás en cadena vacía. "tipo" es Auto, Moto, Carga o Flotilla (3 o más vehículos).
 
-Responde SOLO con JSON válido, sin texto extra. Los saltos de línea dentro de "reply" se escriben \\n:
-{"reply":"<mensaje>","pasar_a_alex":false,"motivo":"","enviar_pdf":false,"datos":{"nombre":"","vehiculo":"","zona":"","plan":"","dia":"","pago":""}}`
+Contesta siempre con la herramienta "responder".`
 }
 
 export type Respuesta = {
@@ -155,40 +161,83 @@ const MOTIVOS: Record<string, string> = {
   otro: '❓ Duda que solo tú puedes contestar',
 }
 
-export function leerRespuesta(raw: string): Respuesta | null {
-  try {
-    const json = raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)
-    let j
-    try {
-      j = JSON.parse(json)
-    } catch {
-      // La IA a veces deja saltos de línea reales dentro del texto (lista de opciones).
-      j = JSON.parse(json.replace(/"(?:[^"\\]|\\.)*"/g, (t) => t.replace(/\r?\n/g, '\\n')))
-    }
-    const reply = String(j.reply ?? '').replace(/\*\*/g, '*').trim()
-    if (!reply) return null
-    const datos: Datos = {}
-    for (const k of ['nombre', 'vehiculo', 'zona', 'plan', 'dia', 'pago'] as const) {
-      const v = String(j.datos?.[k] ?? '').trim().slice(0, 120)
-      if (v) datos[k] = v
-    }
-    const pasar = j.pasar_a_alex === true
-    return {
-      reply,
-      pasar,
-      motivo: pasar ? (MOTIVOS[String(j.motivo)] ? String(j.motivo) : 'otro') : '',
-      pdf: j.enviar_pdf === true,
-      datos,
-    }
-  } catch {
-    return null
+const CAMPOS = ['nombre', 'vehiculo', 'tipo', 'zona', 'plan', 'dia', 'pago'] as const
+
+const HERRAMIENTA: Anthropic.Tool = {
+  name: 'responder',
+  description: 'Manda tu respuesta al prospecto por WhatsApp.',
+  input_schema: {
+    type: 'object',
+    properties: {
+      reply: { type: 'string', description: 'El mensaje para el prospecto.' },
+      pasar_a_alex: { type: 'boolean' },
+      motivo: { type: 'string', enum: ['', ...Object.keys(MOTIVOS)] },
+      enviar_pdf: { type: 'boolean' },
+      datos: {
+        type: 'object',
+        properties: Object.fromEntries(CAMPOS.map((c) => [c, { type: 'string' }])),
+      },
+    },
+    required: ['reply', 'pasar_a_alex', 'motivo', 'enviar_pdf', 'datos'],
+  },
+}
+
+export function leerRespuesta(input: unknown): Respuesta | null {
+  const j = input as { reply?: unknown; pasar_a_alex?: unknown; motivo?: unknown; enviar_pdf?: unknown; datos?: Record<string, unknown> } | null
+  const reply = String(j?.reply ?? '').replace(/\*\*/g, '*').trim()
+  if (!j || !reply) return null
+  const datos: Datos = {}
+  for (const k of CAMPOS) {
+    const v = String(j.datos?.[k] ?? '').trim().slice(0, 120)
+    if (v) datos[k] = v
+  }
+  const pasar = j.pasar_a_alex === true
+  return {
+    reply,
+    pasar,
+    motivo: pasar ? (MOTIVOS[String(j.motivo)] ? String(j.motivo) : 'otro') : '',
+    pdf: j.enviar_pdf === true,
+    datos,
   }
 }
 
-async function avisarAlex(chat: Chat, name: string | null, r: Respuesta, datos: Datos, ultimo: string) {
+export type Turno = { role: 'user' | 'assistant'; content: string }
+
+/** Pide la respuesta a la IA. Dos intentos; null si no se pudo. */
+export async function pensarRespuesta(args: {
+  messages: Turno[]; name: string | null; pdfEnviado: boolean; saludado: boolean
+}): Promise<Respuesta | null> {
+  const hoy = new Intl.DateTimeFormat('es-MX', { timeZone: TZ, dateStyle: 'full', timeStyle: 'short' }).format(new Date())
+  const saludo = args.saludado
+    ? 'Ya saludaste; no vuelvas a presentarte.'
+    : 'Es tu primer mensaje: saluda y preséntate en una línea como el asistente virtual de LUKON, y sigue con el paso que toque según lo que escribió.'
+  const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY!, timeout: 20_000, maxRetries: 1 })
+  for (let intento = 0; intento < 2; intento++) {
+    try {
+      const msg = await anthropic.messages.create({
+        model: 'claude-haiku-4-5-20251001',
+        max_tokens: 1000,
+        system: `${promptVentas(hoy)}\n\n${saludo} Nombre en WhatsApp: ${args.name ?? 'desconocido'}. PDF de precios ya enviado: ${args.pdfEnviado ? 'sí' : 'no'}.`,
+        messages: args.messages,
+        tools: [HERRAMIENTA],
+        tool_choice: { type: 'tool', name: 'responder' },
+      })
+      const uso = msg.content.find((c) => c.type === 'tool_use')
+      const r = leerRespuesta(uso?.input)
+      if (r) return r
+      console.error('[lukon-ventas] respuesta vacía de la IA', msg.stop_reason)
+    } catch (e) {
+      console.error('[lukon-ventas] IA', e)
+    }
+  }
+  return null
+}
+
+async function avisarAlex(chat: Chat, name: string | null, motivo: string, datos: Datos, ultimo: string) {
+  const prueba = chat.phone_number_id === FISHFLOW_PHONE_ID
   const fila = (k: string, v?: string) => (v ? `*${k}:* ${slackEscape(v)}` : '')
   await notifySlack('lukon', {
-    text: `[PRUEBA] ${MOTIVOS[r.motivo]} — ${slackEscape(datos.nombre || name || `+${chat.wa_id}`)}`,
+    text: `${prueba ? '[PRUEBA] ' : ''}${MOTIVOS[motivo] ?? MOTIVOS.otro} — ${slackEscape(datos.nombre || name || `+${chat.wa_id}`)}`,
     body: [
       fila('Vehículo', datos.vehiculo),
       fila('Zona', datos.zona),
@@ -197,8 +246,9 @@ async function avisarAlex(chat: Chat, name: string | null, r: Respuesta, datos: 
       fila('Pago', datos.pago),
       `*WhatsApp:* +${chat.wa_id}`,
       `*Último mensaje:* ${slackEscape(ultimo.slice(0, 400))}`,
-      '_Es una prueba del asistente de ventas, no un prospecto real._',
+      prueba ? '_Es una prueba del asistente de ventas, no un prospecto real._' : '_El asistente ya no contesta en esta plática: sigue tú desde el panel._',
     ].filter(Boolean).join('\n'),
+    button: prueba ? undefined : { label: 'Contestar en el panel', url: PANEL_URL },
   })
 }
 
@@ -208,12 +258,12 @@ export async function handleLukonVentasInbound(waId: string, name: string | null
   const responder = (body: string) => sendText({ to: waId, body, clientId: LUKON_CLIENT_ID, sentBy: 'bot' })
   const comando = norm(text)
 
-  const { data } = await sb.from('lukon_ventas_chats').select('*').eq('wa_id', waId).maybeSingle()
+  const { data } = await sb.from('lukon_ventas_chats').select('*').eq('wa_id', waId).eq('phone_number_id', FISHFLOW_PHONE_ID).maybeSingle()
   const chat = data as Chat | null
 
   if (esInicio(text) || (chat?.activo && comando === 'reiniciar')) {
     const { error } = await sb.from('lukon_ventas_chats').upsert({
-      wa_id: waId, activo: true, pausado: false, respuestas: 0, pdf_enviado: false, datos: {},
+      wa_id: waId, phone_number_id: FISHFLOW_PHONE_ID, activo: true, pausado: false, respuestas: 0, pdf_enviado: false, datos: {},
       iniciado_at: new Date().toISOString(), updated_at: new Date().toISOString(),
     })
     if (error) { console.error('[lukon-ventas] iniciar', error); return true }
@@ -224,7 +274,7 @@ export async function handleLukonVentasInbound(waId: string, name: string | null
   if (!chat?.activo) return false
 
   if (comando === 'salir') {
-    await sb.from('lukon_ventas_chats').update({ activo: false, updated_at: new Date().toISOString() }).eq('wa_id', waId)
+    await sb.from('lukon_ventas_chats').update({ activo: false, updated_at: new Date().toISOString() }).eq('wa_id', waId).eq('phone_number_id', FISHFLOW_PHONE_ID)
     await responder('_Prueba terminada. Para volver a empezar escribe "probar lukon"._')
     return true
   }
@@ -233,18 +283,29 @@ export async function handleLukonVentasInbound(waId: string, name: string | null
     return true
   }
   if (chat.respuestas >= MAX_RESPUESTAS) return true
+  await contestar(chat, name, text)
+  return true
+}
+
+/** Junta la plática, pide respuesta a la IA, la manda y avisa a Alex si toca. */
+async function contestar(chat: Chat, name: string | null, text: string): Promise<void> {
+  const sb = db()
+  const waId = chat.wa_id
+  const phoneId = chat.phone_number_id
+  const salida = { to: waId, clientId: LUKON_CLIENT_ID, sentBy: 'bot' as const, from: phoneId }
 
   // Junta mensajes seguidos: si en la espera entró otro, contesta ese.
   const { data: antes } = await sb.from('whatsapp_messages').select('id')
-    .eq('contact_wa_id', waId).eq('direction', 'inbound').order('created_at', { ascending: false }).limit(1).maybeSingle()
+    .eq('contact_wa_id', waId).eq('phone_number_id', phoneId).eq('direction', 'inbound')
+    .order('created_at', { ascending: false }).limit(1).maybeSingle()
   await new Promise((r) => setTimeout(r, ESPERA_MS))
   const { data: hist } = await sb.from('whatsapp_messages').select('id, direction, body, created_at')
-    .eq('contact_wa_id', waId).gte('created_at', chat.iniciado_at)
+    .eq('contact_wa_id', waId).eq('phone_number_id', phoneId).gte('created_at', chat.iniciado_at)
     .order('created_at', { ascending: false }).limit(40)
   const ultimoEntrante = (hist ?? []).find((m) => m.direction === 'inbound')
-  if (antes && ultimoEntrante && ultimoEntrante.id !== antes.id) return true
+  if (antes && ultimoEntrante && ultimoEntrante.id !== antes.id) return
 
-  const messages: { role: 'user' | 'assistant'; content: string }[] = []
+  const messages: Turno[] = []
   for (const m of (hist ?? []).reverse()) {
     const body = (m.body ?? '').trim()
     if (!body || body.startsWith('_')) continue // avisos de la prueba
@@ -253,36 +314,135 @@ export async function handleLukonVentasInbound(waId: string, name: string | null
     if (prev && prev.role === role) prev.content += `\n${body}`
     else messages.push({ role, content: body })
   }
+  const saludado = messages.some((m) => m.role === 'assistant')
   while (messages.length && messages[0].role !== 'user') messages.shift()
   if (!messages.length || messages[messages.length - 1].role !== 'user') messages.push({ role: 'user', content: text })
 
-  const hoy = new Intl.DateTimeFormat('es-MX', { timeZone: TZ, dateStyle: 'full', timeStyle: 'short' }).format(new Date())
-  let r: Respuesta | null = null
-  try {
-    const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY!, timeout: 20_000 })
-    const msg = await anthropic.messages.create({
-      model: 'claude-haiku-4-5-20251001',
-      max_tokens: 900,
-      system: `${promptVentas(hoy)}\n\nYa saludaste. Nombre en WhatsApp: ${name ?? 'desconocido'}. PDF de precios ya enviado: ${chat.pdf_enviado ? 'sí' : 'no'}.`,
-      messages,
-    })
-    r = leerRespuesta(msg.content[0]?.type === 'text' ? msg.content[0].text : '')
-  } catch (e) {
-    console.error('[lukon-ventas] IA', e)
-  }
-  // Si la IA falla, la persona no se queda sin respuesta.
-  r ??= { reply: 'Déjame pasarle tu mensaje a Alex, de LUKON. Él te escribe por aquí.', pasar: true, motivo: 'otro', pdf: false, datos: {} }
+  const r = (await pensarRespuesta({ messages, name, pdfEnviado: chat.pdf_enviado, saludado }))
+    // Si la IA falla, la persona no se queda sin respuesta.
+    ?? { reply: 'Déjame pasarle tu mensaje a Alex, de LUKON. Él te escribe por aquí.', pasar: true, motivo: 'otro', pdf: false, datos: {} }
+
+  // Mientras pensaba, Alex pudo tomar la plática desde el panel.
+  const { data: ahora } = await sb.from('lukon_ventas_chats').select('pausado')
+    .eq('wa_id', waId).eq('phone_number_id', phoneId).maybeSingle()
+  if (ahora?.pausado) return
 
   const datos = { ...chat.datos, ...r.datos }
-  const enviado = await responder(r.reply)
+  const enviado = await sendText({ ...salida, body: r.reply })
   let pdf = chat.pdf_enviado
   if (enviado.ok && r.pdf && !chat.pdf_enviado) {
-    pdf = (await sendDocument({ to: waId, link: PDF_URL, filename: 'LUKON-Precios.pdf', clientId: LUKON_CLIENT_ID, sentBy: 'bot' })).ok
+    pdf = (await sendDocument({ ...salida, link: PDF_URL, filename: 'LUKON-Precios.pdf' })).ok
   }
+  // Si Meta no aceptó el mensaje, que Alex se entere y lo tome.
+  const pasar = r.pasar || !enviado.ok
+  const motivo = r.motivo || 'otro'
+  const ya = new Date().toISOString()
   const { error } = await sb.from('lukon_ventas_chats').update({
-    respuestas: chat.respuestas + 1, pdf_enviado: pdf, datos, pausado: r.pasar, updated_at: new Date().toISOString(),
-  }).eq('wa_id', waId)
+    respuestas: chat.respuestas + 1, pdf_enviado: pdf, datos,
+    ...(pasar ? { pausado: true, motivo, avisado_at: ya } : {}),
+    updated_at: ya,
+  }).eq('wa_id', waId).eq('phone_number_id', phoneId)
   if (error) console.error('[lukon-ventas] guardar', error)
-  if (r.pasar) await avisarAlex(chat, name, r, datos, text)
-  return true
+  await actualizarProspecto(chat.lead_id, datos)
+  if (pasar) await avisarAlex(chat, name, motivo, datos, text)
+}
+
+// ─── Prospecto en el panel ────────────────────────────────────────────────────
+
+const ult10 = (v: string | null | undefined) => (v ?? '').replace(/\D/g, '').slice(-10)
+
+/** Busca al prospecto por teléfono (también los del formulario) o lo crea. */
+async function prospectoDe(waId: string, name: string | null): Promise<{ id: string | null; nuevo: boolean }> {
+  const sb = db()
+  const tel = ult10(waId)
+  const { data, error } = await sb.from('leads').select('id, phone')
+    .eq('client_id', LUKON_CLIENT_ID).in('source', ['lukon_landing', 'lukon_whatsapp'])
+    .order('created_at', { ascending: false }).limit(2000)
+  if (error) console.error('[lukon-ventas] buscar prospecto', error)
+  const previo = (data ?? []).find((l) => ult10(l.phone) === tel)
+  if (previo) return { id: previo.id, nuevo: false }
+  const { data: creado, error: e2 } = await sb.from('leads').insert({
+    name: name || 'Sin nombre', email: `wa-${tel}@lukon.local`, phone: tel,
+    problem: '[WhatsApp LUKON]', answers: {}, status: 'nuevo', source: 'lukon_whatsapp', client_id: LUKON_CLIENT_ID,
+  }).select('id').single()
+  if (e2) console.error('[lukon-ventas] crear prospecto', e2)
+  return { id: creado?.id ?? null, nuevo: true }
+}
+
+const TIPOS = ['Auto', 'Moto', 'Carga', 'Flotilla']
+
+/** Pasa al prospecto lo que la plática va aclarando, sin borrar lo del formulario. */
+async function actualizarProspecto(leadId: string | null, d: Datos) {
+  if (!leadId || !Object.keys(d).length) return
+  const sb = db()
+  const { data: lead } = await sb.from('leads').select('name, answers').eq('id', leadId).maybeSingle()
+  if (!lead) return
+  const answers = { ...((lead.answers as Record<string, unknown> | null) ?? {}) }
+  if (d.tipo && TIPOS.includes(d.tipo)) answers.vehiculo = d.tipo
+  if (d.vehiculo) answers.modelo = d.vehiculo
+  if (d.zona) answers.zona = d.zona
+  if (d.plan) answers.plan = d.plan
+  if (d.dia) answers.dia = d.dia
+  const { error } = await sb.from('leads').update({
+    answers, ...(d.nombre && lead.name === 'Sin nombre' ? { name: d.nombre } : {}),
+  }).eq('id', leadId)
+  if (error) console.error('[lukon-ventas] actualizar prospecto', error)
+}
+
+// ─── Línea de ventas de LUKON ─────────────────────────────────────────────────
+
+/** Cada cuánto se vuelve a avisar que escribieron en una plática que lleva Alex. */
+const REAVISO_MS = 10 * 60_000
+
+export async function handleLukonLineaInbound(a: {
+  phoneId: string; waId: string; name: string | null; text: string | null; msgType: string
+}): Promise<void> {
+  try {
+    if (!a.text || a.msgType === 'reaction' || a.msgType === 'sticker') return
+    const sb = db()
+    const { data: linea } = await sb.from('whatsapp_lineas').select('bot_activo').eq('phone_number_id', a.phoneId).maybeSingle()
+
+    // Si dos mensajes llegan juntos, solo uno crea la plática (y el prospecto).
+    const { data: nueva, error } = await sb.from('lukon_ventas_chats')
+      .upsert({ wa_id: a.waId, phone_number_id: a.phoneId, nombre: a.name, iniciado_at: new Date(Date.now() - 60_000).toISOString() },
+        { onConflict: 'wa_id,phone_number_id', ignoreDuplicates: true })
+      .select('wa_id')
+    if (error) console.error('[lukon-ventas] abrir plática', error)
+
+    if (nueva?.length) {
+      const p = await prospectoDe(a.waId, a.name)
+      await sb.from('lukon_ventas_chats').update({ lead_id: p.id }).eq('wa_id', a.waId).eq('phone_number_id', a.phoneId)
+      await notifySlack('lukon', {
+        text: `${p.nuevo ? 'Nuevo prospecto por WhatsApp' : 'Un prospecto de la página escribió por WhatsApp'} — ${slackEscape(a.name || `+${a.waId}`)}`,
+        body: [`*WhatsApp:* +${a.waId}`, `>${slackEscape(a.text.slice(0, 400)).replace(/\n/g, '\n>')}`,
+          linea?.bot_activo ? '_El asistente ya lo está atendiendo._' : '_El asistente está apagado: contéstale tú._'].join('\n'),
+        button: { label: 'Ver la plática', url: PANEL_URL },
+      })
+    }
+
+    const { data } = await sb.from('lukon_ventas_chats').select('*')
+      .eq('wa_id', a.waId).eq('phone_number_id', a.phoneId).maybeSingle()
+    const chat = data as Chat | null
+    if (!chat) return
+
+    const lleno = chat.respuestas >= MAX_RESPUESTAS
+    if (chat.pausado || lleno || !linea?.bot_activo) {
+      if (lleno && !chat.pausado) {
+        await sb.from('lukon_ventas_chats').update({ pausado: true, motivo: 'otro' }).eq('wa_id', a.waId).eq('phone_number_id', a.phoneId)
+      }
+      const avisado = chat.avisado_at ? new Date(chat.avisado_at).getTime() : 0
+      if (!nueva?.length && Date.now() - avisado > REAVISO_MS) {
+        await sb.from('lukon_ventas_chats').update({ avisado_at: new Date().toISOString() }).eq('wa_id', a.waId).eq('phone_number_id', a.phoneId)
+        await notifySlack('lukon', {
+          text: `${slackEscape(chat.nombre || a.name || `+${a.waId}`)} te escribió por WhatsApp`,
+          body: `>${slackEscape(a.text.slice(0, 400)).replace(/\n/g, '\n>')}`,
+          button: { label: 'Contestar en el panel', url: PANEL_URL },
+        })
+      }
+      return
+    }
+    await contestar(chat, chat.nombre || a.name, a.text)
+  } catch (e) {
+    console.error('[lukon-ventas] línea', e)
+  }
 }

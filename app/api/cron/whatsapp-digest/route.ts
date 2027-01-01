@@ -1,3 +1,4 @@
+import { FISHFLOW_PHONE_ID } from '@/lib/whatsappLineas'
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { sendEmail } from '@/lib/email'
@@ -67,6 +68,7 @@ async function handler(req: Request) {
   const { data: msgs, error: e1 } = await db
     .from('whatsapp_messages')
     .select('contact_wa_id, contact_name, direction, body, created_at')
+    .eq('phone_number_id', FISHFLOW_PHONE_ID)
     .gte('created_at', hace7)
     .order('created_at', { ascending: false })
     .limit(2000)

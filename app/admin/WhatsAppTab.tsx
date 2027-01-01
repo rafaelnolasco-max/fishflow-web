@@ -12,6 +12,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createBrowserClient } from "@supabase/ssr";
+import { FISHFLOW_PHONE_ID } from "@/lib/whatsappLineas";
 
 const supabase = createBrowserClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -81,6 +82,7 @@ export default function WhatsAppTab() {
     const { data, error } = await supabase
       .from("whatsapp_messages")
       .select("id,direction,contact_wa_id,contact_name,msg_type,body,template_name,status,error,sent_by,created_at")
+      .eq("phone_number_id", FISHFLOW_PHONE_ID)
       .order("created_at", { ascending: false })
       .range(0, 999);
     if (error) setLoadError(error.message);
@@ -296,6 +298,7 @@ export function useWhatsAppPending(): number {
       const { data, error } = await supabase
         .from("whatsapp_messages")
         .select("contact_wa_id, direction")
+        .eq("phone_number_id", FISHFLOW_PHONE_ID)
         .gte("created_at", desde)
         .order("created_at", { ascending: false })
         .limit(2000);

@@ -152,7 +152,7 @@ export async function POST(req: Request) {
         .from('leads')
         .select('id, email, phone, status, notes')
         .eq('client_id', LUKON_CLIENT_ID)
-        .eq('source', 'lukon_landing')
+        .in('source', ['lukon_landing', 'lukon_whatsapp'])
         .gte('created_at', desde)
         .limit(2000)
       if (errBusca) console.error('[lukon/lead] búsqueda de duplicado:', errBusca)

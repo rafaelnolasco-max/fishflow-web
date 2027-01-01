@@ -11,6 +11,7 @@ import ReviewsTab from "@/components/reviews/ReviewsTab";
 import RecorridosTab from "@/components/telematica/RecorridosTab";
 import InstalacionesTab from "@/components/lukon/InstalacionesTab";
 import ProspectosTab from "@/components/lukon/ProspectosTab";
+import WhatsAppTab from "@/components/lukon/WhatsAppTab";
 import type { DashTheme } from "@/components/dashboard";
 
 // ─── Brand tokens de Lukon (rebranding nov-2026: navy + azul eléctrico) ───────
@@ -115,8 +116,8 @@ function statusLabel(s: string) {
 }
 
 // ─── Componente principal ─────────────────────────────────────────────────────
-type Tab = "prospectos" | "cobrar" | "facturar" | "historial" | "resenas" | "recorridos" | "instalaciones";
-const TABS: Tab[] = ["prospectos", "cobrar", "facturar", "historial", "resenas", "recorridos", "instalaciones"];
+type Tab = "prospectos" | "whatsapp" | "cobrar" | "facturar" | "historial" | "resenas" | "recorridos" | "instalaciones";
+const TABS: Tab[] = ["prospectos", "whatsapp", "cobrar", "facturar", "historial", "resenas", "recorridos", "instalaciones"];
 
 // Tema para el módulo compartido de Reseñas, en clave Lukon (página crema, ink)
 const REVIEWS_THEME: DashTheme = {
@@ -408,6 +409,7 @@ function LukonDashboard() {
         {TABS.map(t => {
           const labels: Record<Tab, string> = {
             prospectos:"🎯  Prospectos",
+            whatsapp:  "💬  WhatsApp",
             cobrar:    "💳  Cobrar",
             facturar:  "🧾  Facturar",
             historial: "📋  Historial",
@@ -435,7 +437,7 @@ function LukonDashboard() {
       </div>
 
       {/* ── Contenido ─────────────────────────────────────────────────────────── */}
-      <main className="lk-main" style={{ maxWidth: tab === "recorridos" ? 1400 : tab === "prospectos" || tab === "instalaciones" ? 1000 : 800, margin: "0 auto" }}>
+      <main className="lk-main" style={{ maxWidth: tab === "recorridos" ? 1400 : tab === "prospectos" || tab === "whatsapp" || tab === "instalaciones" ? 1000 : 800, margin: "0 auto" }}>
 
         {/* ════ TAB: COBRAR ════════════════════════════════════════════════════ */}
         {tab === "cobrar" && (
@@ -810,6 +812,7 @@ function LukonDashboard() {
 
         {/* ════ TAB: RECORRIDOS (telemática, add-on) ═══════════════════════════ */}
         {tab === "prospectos" && <ProspectosTab t={L} onToast={showToast} />}
+        {tab === "whatsapp" && <WhatsAppTab t={L} onToast={showToast} />}
 
         {tab === "recorridos" && <RecorridosTab parentId={LUKON_CLIENT_ID} t={L} />}
         {tab === "instalaciones" && <InstalacionesTab t={L} onToast={showToast} />}

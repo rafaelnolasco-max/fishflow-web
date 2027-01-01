@@ -6,6 +6,7 @@
 //    (lib/fleetBot.ts), no el autorespondedor de la landing ni el aviso de "nueva conversación".
 //  Cuando la línea de LUKON esté en la API, solo cambia el número que manda (decisión de Rafa).
 
+import { FISHFLOW_PHONE_ID } from "@/lib/whatsappLineas";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@supabase/supabase-js";
 import { sendTemplate, sendText } from "@/lib/whatsapp";
@@ -53,7 +54,7 @@ async function pickFleet(waId: string, text: string, cs: Contact[]) {
 /** Conversación reciente (24 h) con el contacto, para que el bot tenga contexto. */
 async function history(waId: string): Promise<ChatMsg[]> {
   const { data } = await db().from("whatsapp_messages")
-    .select("direction, body, template_name, created_at").like("contact_wa_id", `%${last10(waId)}`)
+    .select("direction, body, template_name, created_at").eq("phone_number_id", FISHFLOW_PHONE_ID).like("contact_wa_id", `%${last10(waId)}`)
     .gte("created_at", new Date(Date.now() - 864e5).toISOString())
     .order("created_at", { ascending: false }).limit(12);
   const msgs: ChatMsg[] = (data ?? []).reverse()
