@@ -24,6 +24,8 @@ import { FISHFLOW_PHONE_ID } from '@/lib/whatsappLineas'
 
 export const LUKON_CLIENT_ID = '1aa4a82b-e524-40f4-808e-c02e87e82427'
 const PDF_URL = 'https://www.fishflow.mx/clients/lukon/LUKON-Precios.pdf'
+/** Mención de Alex Almaraz: así le llega la notificación al celular. */
+const ALEX_SLACK = '<@U0C7BD2KVNG>'
 const PANEL_URL = 'https://www.fishflow.mx/app/lukon/?tab=whatsapp'
 const TZ = 'America/Mexico_City'
 /** Tope de respuestas por plática: evita ciclos con otro bot. */
@@ -60,6 +62,7 @@ type Chat = {
   nombre: string | null
   lead_id: string | null
   avisado_at: string | null
+  espera_desde: string | null
 }
 
 const norm = (s: string) =>
@@ -252,7 +255,7 @@ async function avisarAlex(chat: Chat, name: string | null, motivo: string, datos
       fila('Pago', datos.pago),
       `*WhatsApp:* +${chat.wa_id}`,
       `*Último mensaje:* ${slackEscape(ultimo.slice(0, 400))}`,
-      prueba ? '_Es una prueba del asistente de ventas, no un prospecto real._' : '_El asistente ya no contesta en esta plática: sigue tú desde el panel._',
+      prueba ? '_Es una prueba del asistente de ventas, no un prospecto real._' : `${ALEX_SLACK} _el asistente ya no contesta en esta plática: sigue tú desde el panel._`,
     ].filter(Boolean).join('\n'),
     button: prueba ? undefined : { label: 'Contestar en el panel', url: PANEL_URL },
   })
@@ -345,7 +348,7 @@ async function contestar(chat: Chat, name: string | null, text: string): Promise
   const ya = new Date().toISOString()
   const { error } = await sb.from('lukon_ventas_chats').update({
     respuestas: chat.respuestas + 1, pdf_enviado: pdf, datos,
-    ...(pasar ? { pausado: true, motivo, avisado_at: ya } : {}),
+    ...(pasar ? { pausado: true, motivo, avisado_at: ya, espera_desde: ya, recordatorios: 0 } : {}),
     updated_at: ya,
   }).eq('wa_id', waId).eq('phone_number_id', phoneId)
   if (error) console.error('[lukon-ventas] guardar', error)
@@ -436,6 +439,11 @@ export async function handleLukonLineaInbound(a: {
       if (lleno && !chat.pausado) {
         await sb.from('lukon_ventas_chats').update({ pausado: true, motivo: 'otro' }).eq('wa_id', a.waId).eq('phone_number_id', a.phoneId)
       }
+      // Empieza a contar la espera para el recordatorio (recordarPendientes).
+      if (!chat.espera_desde) {
+        await sb.from('lukon_ventas_chats').update({ espera_desde: new Date().toISOString(), recordatorios: 0 })
+          .eq('wa_id', a.waId).eq('phone_number_id', a.phoneId)
+      }
       const avisado = chat.avisado_at ? new Date(chat.avisado_at).getTime() : 0
       if (!nueva?.length && Date.now() - avisado > REAVISO_MS) {
         await sb.from('lukon_ventas_chats').update({ avisado_at: new Date().toISOString() }).eq('wa_id', a.waId).eq('phone_number_id', a.phoneId)
@@ -451,4 +459,49 @@ export async function handleLukonLineaInbound(a: {
   } catch (e) {
     console.error('[lukon-ventas] línea', e)
   }
+}
+
+// ─── Recordatorio ─────────────────────────────────────────────────────────────
+
+const MIN = 60_000
+
+export async function recordarPendientes(): Promise<{ avisos: number }> {
+  const hora = Number(new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', hourCycle: 'h23' }).format(new Date()))
+  if (hora < 8 || hora >= 21) return { avisos: 0 }
+  const sb = db()
+  const { data, error } = await sb.from('lukon_ventas_chats')
+    .select('wa_id, phone_number_id, nombre, datos, motivo, espera_desde, recordatorios')
+    .neq('phone_number_id', FISHFLOW_PHONE_ID).lt('recordatorios', 2)
+    .lt('espera_desde', new Date(Date.now() - 15 * MIN).toISOString()).limit(50)
+  if (error) throw new Error(error.message)
+  let avisos = 0
+  for (const c of data ?? []) {
+    const minutos = Math.round((Date.now() - new Date(c.espera_desde).getTime()) / MIN)
+    if (minutos >= 24 * 60) {
+      // Ya no se le puede escribir: no insistir.
+      await sb.from('lukon_ventas_chats').update({ recordatorios: 2 }).eq('wa_id', c.wa_id).eq('phone_number_id', c.phone_number_id)
+      continue
+    }
+    const ultimo = minutos >= 20 * 60
+    if (c.recordatorios >= 1 && !ultimo) continue
+    // Se marca antes de avisar y solo si nadie más lo marcó ni Alex contestó.
+    const { data: mio } = await sb.from('lukon_ventas_chats').update({ recordatorios: ultimo ? 2 : 1 })
+      .eq('wa_id', c.wa_id).eq('phone_number_id', c.phone_number_id).eq('recordatorios', c.recordatorios)
+      .eq('espera_desde', c.espera_desde).select('wa_id')
+    if (!mio?.length) continue
+    const d = (c.datos ?? {}) as Datos
+    const quien = slackEscape(d.nombre || c.nombre || `+${c.wa_id}`)
+    const espera = minutos < 90 ? `${minutos} min` : `${Math.round(minutos / 60)} h`
+    await notifySlack('lukon', {
+      text: ultimo ? `⏰ Última oportunidad de escribirle a ${quien}` : `⏰ ${quien} lleva ${espera} esperando respuesta`,
+      body: [
+        `${ALEX_SLACK} ${c.motivo ? MOTIVOS[c.motivo] ?? '' : 'Te escribió por WhatsApp.'}`.trim(),
+        [d.vehiculo, d.plan, d.dia].filter(Boolean).map((x) => slackEscape(x!)).join(' · '),
+        ultimo ? 'Meta deja de permitir mensajes a las 24 h. Después solo podrás llamarle.' : '',
+      ].filter(Boolean).join('\n'),
+      button: { label: 'Contestar en el panel', url: PANEL_URL },
+    })
+    avisos++
+  }
+  return { avisos }
 }

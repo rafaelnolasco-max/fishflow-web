@@ -6,11 +6,13 @@
 // Todo pasa por /api/lukon/whatsapp; se refresca cada 10 s.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { folioTxt, STATUS_LABEL, type Status } from "@/lib/installations";
 import type { LukonTheme } from "./ProspectosTab";
+import { CerrarVenta, MandarCobro, type Orden } from "./CerrarVenta";
 
 interface Msg { id: string; direction: "inbound" | "outbound"; contact_wa_id: string; msg_type: string; body: string | null; status: string | null; sent_by: string | null; created_at: string }
-interface Chat { wa_id: string; nombre: string | null; pausado: boolean; motivo: string | null; datos: Record<string, string> | null }
-interface Linea { numero: string; nombre: string; bot_activo: boolean }
+interface Chat { wa_id: string; nombre: string | null; pausado: boolean; motivo: string | null; datos: Record<string, string> | null; orden: Orden | null; prospecto: { status: string | null } | null }
+interface Linea { numero: string; nombre: string; bot_activo: boolean; links_pago: Record<string, string> | null }
 
 const DIA = 864e5;
 const MOTIVO: Record<string, string> = {
@@ -34,6 +36,8 @@ export default function WhatsAppTab({ t, onToast }: { t: LukonTheme; onToast: (m
   const [sel, setSel] = useState<string | null>(null);
   const [texto, setTexto] = useState("");
   const [ocupado, setOcupado] = useState(false);
+  const [hoja, setHoja] = useState<"cerrar" | "cobrar" | null>(null);
+  const [error, setError] = useState<string | null>(null); // se ve dentro de la hoja abierta
   const [ahora, setAhora] = useState(() => Date.now());
   const fin = useRef<HTMLDivElement>(null);
 
@@ -56,17 +60,19 @@ export default function WhatsAppTab({ t, onToast }: { t: LukonTheme; onToast: (m
   }, [cargar]);
 
   async function mandar(body: Record<string, unknown>, ok?: string) {
-    setOcupado(true);
+    setOcupado(true); setError(null);
     try {
       const r = await fetch("/api/lukon/whatsapp", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(30000),
       });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) { onToast(j.error ?? "No se pudo guardar", false); return false; }
-      if (ok) onToast(ok, true);
+      if (!r.ok) { const e = j.error ?? "No se pudo guardar"; setError(e); onToast(e, false); return false; }
+      if (j.aviso) onToast(`${ok ?? "Guardado"}, pero el mensaje no salió: ${j.aviso}`, false);
+      else if (ok) onToast(j.folio ? `${ok}: ${j.folio}` : ok, true);
       await cargar();
       return true;
     } catch {
+      setError("Sin respuesta. Cierra y revisa la plática antes de volver a mandarlo.");
       onToast("Sin respuesta. Revisa la plática antes de volver a mandarlo.", false);
       await cargar();
       return false;
@@ -87,6 +93,7 @@ export default function WhatsAppTab({ t, onToast }: { t: LukonTheme; onToast: (m
   }, [chats, msgs, linea]);
 
   const actual = lista.find((c) => c.wa_id === sel) ?? null;
+  const venta = actual?.orden && actual.orden.status !== "cancelada" ? actual.orden : null;
   const hilo = useMemo(() => msgs.filter((m) => m.contact_wa_id === sel), [msgs, sel]);
   const abierta = !!actual?.entrada && ahora - actual.entrada < DIA;
   useEffect(() => { fin.current?.scrollIntoView({ block: "nearest" }); }, [sel, hilo.length]);
@@ -135,7 +142,7 @@ export default function WhatsAppTab({ t, onToast }: { t: LukonTheme; onToast: (m
         <div className="lkw" data-sel={actual ? "1" : "0"}>
           <div className="lkw-lista" style={{ ...caja, maxHeight: 640, overflowY: "auto" }}>
             {lista.map((c) => (
-              <button key={c.wa_id} onClick={() => { setSel(c.wa_id); setTexto(""); }} style={{
+              <button key={c.wa_id} onClick={() => { setSel(c.wa_id); setTexto(""); setHoja(null); }} style={{
                 display: "block", width: "100%", textAlign: "left", padding: "12px 14px", border: "none", borderBottom: `1px solid ${t.lineL}`,
                 background: sel === c.wa_id ? t.paper2 : "#fff", cursor: "pointer", fontFamily: t.fBody, color: t.ink,
               }}>
@@ -164,6 +171,23 @@ export default function WhatsAppTab({ t, onToast }: { t: LukonTheme; onToast: (m
                     onClick={() => mandar({ accion: "bot", wa: actual.wa_id, activo: actual.pausado }, actual.pausado ? "El asistente vuelve a contestar aquí" : "Ahora contestas tú")}>
                     {actual.pausado ? "Devolver al asistente" : "Contestar yo"}
                   </button>
+                </div>
+                <div style={{ padding: "10px 14px", borderBottom: `1px solid ${t.lineL}`, display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+                  {!venta ? (
+                    <button disabled={ocupado} onClick={() => { setError(null); setHoja("cerrar"); }} style={{ ...boton, background: "#0062C4", borderColor: "#0062C4", color: "#fff" }}>Cerrar venta</button>
+                  ) : (
+                    <>
+                      <a href={`/app/lukon/?tab=instalaciones&orden=${venta.id}`} style={{ flex: "1 1 190px", minWidth: 0, color: t.ink, fontSize: 14, fontWeight: 600 }}>
+                        {folioTxt(venta.folio)} · {STATUS_LABEL[venta.status as Status] ?? venta.status}{venta.scheduled_at ? ` · ${new Date(venta.scheduled_at).toLocaleString("es-MX", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}` : ""}
+                      </a>
+                      {actual.prospecto?.status === "ganado" ? <b style={{ color: "#14713F", fontSize: 14 }}>Pagada · Ganado</b> : (
+                        <>
+                          <button disabled={ocupado || !abierta} onClick={() => { setError(null); setHoja("cobrar"); }} style={{ ...boton, opacity: abierta ? 1 : 0.45 }}>Mandar cobro</button>
+                          <button disabled={ocupado} onClick={() => mandar({ accion: "ganado", wa: actual.wa_id }, "Marcado como Ganado")} style={boton}>Ya pagó</button>
+                        </>
+                      )}
+                    </>
+                  )}
                 </div>
                 {DATOS.some(([k]) => actual.datos?.[k]) && (
                   <div style={{ padding: "10px 14px", background: t.paper, borderBottom: `1px solid ${t.lineL}`, fontSize: 13, color: t.ink, display: "flex", flexWrap: "wrap", gap: "4px 16px" }}>
@@ -199,6 +223,14 @@ export default function WhatsAppTab({ t, onToast }: { t: LukonTheme; onToast: (m
             )}
           </div>
         </div>
+      )}
+      {actual && hoja === "cerrar" && (
+        <CerrarVenta key={actual.wa_id} t={t} wa={actual.wa_id} nombre={actual.datos?.nombre || actual.nombre || ""} datos={actual.datos ?? {}}
+          abierta={abierta} ocupado={ocupado} error={error} mandar={mandar} onCerrar={() => setHoja(null)} />
+      )}
+      {actual && venta && hoja === "cobrar" && (
+        <MandarCobro key={actual.wa_id} t={t} wa={actual.wa_id} nombre={actual.datos?.nombre || actual.nombre || ""} servicio={venta.service}
+          links={linea?.links_pago ?? {}} ocupado={ocupado} error={error} mandar={mandar} onCerrar={() => setHoja(null)} />
       )}
     </div>
   );
