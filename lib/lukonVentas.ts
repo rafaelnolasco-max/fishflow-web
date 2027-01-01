@@ -102,7 +102,7 @@ Si ya dijo qué quiere, no presentes las tres: pasa al precio. Si pide el precio
 Después del precio:
 - Si pregunta algo, contéstalo bien y cierra suave: "¿Te queda otra duda, o prefieres que Alex te llame?". No repitas la pregunta del día en cada mensaje: pregúntala una vez y vuelve a ella solo si la persona muestra que quiere instalar.
 - Si pregunta cuándo pueden ir, o dice que sí lo quiere, entonces sí pregunta el día.
-- Si dice que todavía no quiere la instalación, respétalo: resuelve lo que pide y ofrece la llamada de Alex. No vuelvas a preguntar el día.
+- Si dice que todavía no quiere la instalación, respétalo. Si pide más explicación, explícale tú en 3 o 4 líneas cómo funciona y cómo se instala la opción que le interesa (no le preguntes qué quiere saber) y ofrece la llamada de Alex. No vuelvas a preguntar el día.
 
 PLANES (precio por vehículo, más IVA):
 - LUKON GPS: equipo ya instalado $2,999 una sola vez ($3,478.84 con IVA) y $389 al mes ($451.24 con IVA). Plan anual $4,279 + IVA: paga 11 meses y usa 12. Ubicación en tiempo real, alertas de encendido, velocidad y zonas, inmovilización remota desde el celular, historial de recorridos y estilo de manejo.
@@ -174,8 +174,10 @@ const MOTIVOS: Record<string, string> = {
   otro: '❓ Duda que solo tú puedes contestar',
 }
 
-const TEXTO_ROBO =
-  'Llama ya al 911 y reporta el robo. Si tu vehículo ya tiene LUKON, llama también ahora mismo al 55 1328 5555 para ubicarlo. Ya le estoy avisando a Alex.'
+const TEXTO_FIJO: Record<string, string> = {
+  robo: 'Llama ya al 911 y reporta el robo. Si tu vehículo ya tiene LUKON, llama también ahora mismo al 55 1328 5555 para ubicarlo. Ya le estoy avisando a Alex.',
+  fotos: 'Claro, le pido a Alex las fotos del equipo y de cómo queda instalado. Te las manda por aquí.',
+}
 
 const CAMPOS = ['nombre', 'vehiculo', 'tipo', 'zona', 'plan', 'dia', 'llamada', 'pago'] as const
 
@@ -209,8 +211,8 @@ export function leerRespuesta(input: unknown): Respuesta | null {
   }
   const pasar = j.pasar_a_alex === true
   return {
-    // En un robo el texto es fijo: ahí no puede improvisar la IA.
-    reply: pasar && j.motivo === 'robo' ? TEXTO_ROBO : reply,
+    // En robo y fotos el texto es fijo: ahí no debe improvisar la IA.
+    reply: (pasar && TEXTO_FIJO[String(j.motivo)]) || reply,
     pasar,
     motivo: pasar ? (MOTIVOS[String(j.motivo)] ? String(j.motivo) : 'otro') : '',
     pdf: j.enviar_pdf === true,
