@@ -163,6 +163,9 @@ const MOTIVOS: Record<string, string> = {
   otro: '❓ Duda que solo tú puedes contestar',
 }
 
+const TEXTO_ROBO =
+  'Llama ya al 911 y reporta el robo. Si tu vehículo ya tiene LUKON, llama también ahora mismo al 55 1328 5555 para ubicarlo. Ya le estoy avisando a Alex.'
+
 const CAMPOS = ['nombre', 'vehiculo', 'tipo', 'zona', 'plan', 'dia', 'pago'] as const
 
 const HERRAMIENTA: Anthropic.Tool = {
@@ -195,7 +198,8 @@ export function leerRespuesta(input: unknown): Respuesta | null {
   }
   const pasar = j.pasar_a_alex === true
   return {
-    reply,
+    // En un robo el texto es fijo: ahí no puede improvisar la IA.
+    reply: pasar && j.motivo === 'robo' ? TEXTO_ROBO : reply,
     pasar,
     motivo: pasar ? (MOTIVOS[String(j.motivo)] ? String(j.motivo) : 'otro') : '',
     pdf: j.enviar_pdf === true,
