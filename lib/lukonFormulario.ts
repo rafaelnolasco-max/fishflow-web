@@ -91,7 +91,12 @@ export async function escribirAlFormulario(): Promise<{ enviados: number; fallid
   const conPlatica = new Set((chats ?? []).map((c) => ult10(c.wa_id)))
   const faltan = leads.filter((l) => ult10(l.phone).length === 10 && !conPlatica.has(ult10(l.phone)))
   if (!faltan.length) return res
-  if ((await verPlantilla(linea.waba_id)).plantilla?.status !== 'APPROVED') return res
+  // Si la plantilla no existe, la manda a aprobación; mientras no esté aprobada, no escribe.
+  const p = await crearPlantilla(linea.waba_id)
+  if (p.plantilla?.status !== 'APPROVED') {
+    console.log('[lukon-formulario] plantilla', JSON.stringify(p))
+    return res
+  }
 
   for (const l of faltan.slice(0, 10)) {
     const a = (l.answers ?? {}) as { vehiculo?: string; plan?: string }
