@@ -120,6 +120,11 @@ export function sendTemplate(args: {
   clientId?: string | null
   /** Referencia externa (uid de reserva, id de pedido…) para deduplicar. */
   ref?: string | null
+  /** phone_number_id de otra línea (por defecto, FishFlow). */
+  from?: string
+  sentBy?: 'bot' | 'admin' | 'system'
+  /** Texto completo para la bitácora (si no, se guardan solo las variables). */
+  texto?: string
 }) {
   const to = normalizeWaNumber(args.to)
   const params = args.params ?? []
@@ -142,7 +147,7 @@ export function sendTemplate(args: {
           : {}),
       },
     },
-    { to, msgType: 'template', templateName: args.name, body: params.join(' | ') || undefined, clientId: args.clientId, ref: args.ref }
+    { to, msgType: 'template', templateName: args.name, body: args.texto ?? (params.join(' | ') || undefined), clientId: args.clientId, ref: args.ref, from: args.from, sentBy: args.sentBy }
   )
 }
 

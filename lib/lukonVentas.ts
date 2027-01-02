@@ -336,7 +336,8 @@ async function contestar(chat: Chat, name: string | null, text: string): Promise
     else messages.push({ role, content: body })
   }
   const saludado = messages.some((m) => m.role === 'assistant')
-  while (messages.length && messages[0].role !== 'user') messages.shift()
+  // Le escribimos primero (lib/lukonFormulario.ts): que la IA sepa de qué viene.
+  if (messages[0]?.role === 'assistant') messages.unshift({ role: 'user', content: '(Pidió su cotización en el formulario de la página.)' })
   if (!messages.length || messages[messages.length - 1].role !== 'user') messages.push({ role: 'user', content: text })
 
   const r = (await pensarRespuesta({ messages, name, pdfEnviado: chat.pdf_enviado, saludado, datos: chat.datos }))

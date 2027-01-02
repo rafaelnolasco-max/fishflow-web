@@ -11,6 +11,7 @@
  *         { accion: 'ganado', wa }               marca al prospecto como ganado
  *         { accion: 'simular', mensajes }        solo Rafa: qué contestaría el bot, sin enviar
  *         { accion: 'resumen', turno }           solo Rafa: ve el resumen diario sin mandarlo
+ *         { accion: 'plantilla', crear }         solo Rafa: estado de la plantilla del formulario (o la manda a aprobación)
  *         { accion: 'activar', waba }            solo Rafa: conecta la línea con la app de Meta
  *         { accion: 'perfil' }                   solo Rafa: foto y datos del perfil de WhatsApp
  */
@@ -19,6 +20,7 @@ import { createHmac } from 'crypto'
 import { createClient } from '@supabase/supabase-js'
 import { requireClientAccess } from '@/lib/apiAuth'
 import { sendText, WA_GRAPH_VERSION } from '@/lib/whatsapp'
+import { crearPlantilla, verPlantilla } from '@/lib/lukonFormulario'
 import { armarResumen } from '@/lib/lukonResumen'
 import { cleanOrder } from '@/app/api/lukon/instalaciones/validate'
 import { folioTxt } from '@/lib/installations'
@@ -66,7 +68,7 @@ export async function POST(req: NextRequest) {
   const auth = await requireClientAccess(LUKON_CLIENT_ID)
   if (!auth.ok) return auth.response
   const b = (await req.json().catch(() => null)) as
-    | { accion?: string; wa?: string; texto?: string; activo?: boolean; mensajes?: Turno[]; datos?: Datos; waba?: string; turno?: string
+    | { accion?: string; wa?: string; texto?: string; activo?: boolean; mensajes?: Turno[]; datos?: Datos; waba?: string; turno?: string; crear?: boolean
         orden?: Record<string, unknown>; mensaje?: string; servicio?: string; link?: string } | null
 
   if (b?.accion === 'simular') {
@@ -94,6 +96,11 @@ export async function POST(req: NextRequest) {
   const linea = await lineaLukon()
   if (!linea) return falla('La línea todavía no está conectada', 409)
   const ya = new Date().toISOString()
+
+  if (b?.accion === 'plantilla') {
+    if (!auth.isAdmin) return falla('Solo administrador', 403)
+    return NextResponse.json(await (b.crear ? crearPlantilla : verPlantilla)(linea.waba_id))
+  }
 
   if (b?.accion === 'bot_linea' && typeof b.activo === 'boolean') {
     const { error } = await db().from('whatsapp_lineas').update({ bot_activo: b.activo, updated_at: ya }).eq('phone_number_id', linea.phone_number_id)
